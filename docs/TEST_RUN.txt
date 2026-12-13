@@ -1,0 +1,41 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK: menu, câmera, rotação, obra, vaga, transporte, recarga, painéis e 16 modelos.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Dia 5   moradores 23   pão 200   ânimo 92
+Dia 6   moradores 28   pão 200   ânimo 95
+Dia 7   moradores 33   pão 200   ânimo 98
+Dia 8   moradores 38   pão 200   ânimo 100
+Dia 9   moradores 43   pão 200   ânimo 100
+Dia 10   moradores 48   pão 200   ânimo 100
+Dia 11   moradores 50   pão 200   ânimo 100
+Dia 12   moradores 50   pão 200   ânimo 100
+Dia 13   moradores 50   pão 200   ânimo 100
+Dia 14   moradores 50   pão 200   ânimo 100
+Dia 15   moradores 50   pão 200   ânimo 100
+Dia 16   moradores 50   pão 200   ânimo 100
+Dia 17   moradores 50   pão 200   ânimo 100
+Dia 18   moradores 50   pão 200   ânimo 100
+Dia 19   moradores 50   pão 200   ânimo 100
+Dia 20   moradores 50   pão 200   ânimo 100
+Dia 21   moradores 50   pão 200   ânimo 100
+Dia 22   moradores 50   pão 200   ânimo 100
+Dia 23   moradores 50   pão 200   ânimo 100
+Dia 24   moradores 50   pão 200   ânimo 100
+Dia 25   moradores 50   pão 200   ânimo 100
+Dia 26   moradores 50   pão 200   ânimo 100
+Dia 27   moradores 50   pão 200   ânimo 100
+Dia 28   moradores 50   pão 200   ânimo 100
+Dia 29   moradores 50   pão 200   ânimo 100
+Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "bridge": 2, "farm": 1, "oven": 1, "quarry": 1, "saw": 1, "hall": 1, "road": 1, "house": 8 }
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
+10 moradores / média em 50 ticks (µs): 17.26
+50 moradores / média em 50 ticks (µs): 66.46
+100 moradores / média em 50 ticks (µs): 146.12
+500 moradores / média em 50 ticks (µs): 605.58
+1000 moradores / média em 50 ticks (µs): 1231.74
+5000 moradores / média em 50 ticks (µs): 6181.5
+10000 moradores / média em 50 ticks (µs): 13095.78

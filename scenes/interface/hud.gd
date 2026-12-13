@@ -1,0 +1,216 @@
+class_name Hud
+extends Parchment
+var sim: Settlement
+var screen := "title"
+var has_save := false
+var playing := false
+var aerial := false
+var kind := ""
+var selection := -1
+var person := 0
+var page := 0
+var job_page := 0
+var speed := 1
+var hint := ""
+var notice := ""
+var footprint := PackedVector2Array()
+var reason := ""
+var debug := ""
+var prefs := {}
+var slots := {}
+var note_timer := 0.0
+const NAV := [["B   Construção","build"],["P   Moradores","people"],["I   Estoque","stock"],["T   Comércio","trade"],["K   Reino","realm"],["V   Câmera","view"],["Esc   Menu","pause"]]
+
+func toast(t: String) -> void:
+	notice = t
+	note_timer = 3.5
+
+func _process(delta: float) -> void:
+	note_timer -= delta
+	hover = get_local_mouse_position() if Input.mouse_mode==Input.MOUSE_MODE_VISIBLE else -Vector2.ONE
+	queue_redraw()
+
+func _draw() -> void:
+	if not sim: return
+	buttons.clear()
+	var s := sim.s
+	var cx := size.x/2
+	if screen=="title":
+		title_menu(has_save)
+	elif screen in ["","build","inspect"]:
+		top(s,speed)
+		if aerial:
+			for i in NAV.size():
+				button(cx-553+i*159,size.y-57,153,40,NAV[i][0],NAV[i][1],screen=="build" and not i,15)
+			if screen=="build": catalog()
+			else: goals(s)
+			if screen=="inspect" and selection>=0: inspect(s.buildings[selection])
+		else:
+			if hint!="":
+				panel(Rect2(cx-230,size.y-119,460,40))
+				words(cx-225,size.y-93,hint,16,GOLD,450,false,true)
+			panel(Rect2(cx-337,size.y-58,674,38))
+			words(cx-335,size.y-33,"WASD   Caminhar       B   Construir       P   Moradores       V   Vista aérea       Esc   Menu",15,PALE,670,false,true)
+			if s.day==1 and not s.counts.has("house"):
+				words_shadow("Erga a primeira casa com B e atribua um lenhador com P.",size.y-140)
+		if debug!="":
+			panel(Rect2(size.x-322,82,302,273))
+			var row := 0
+			for part in debug.split("\n"):
+				words(size.x-308,107+row*23,part,15,GREEN)
+				row += 1
+	else:
+		draw_rect(Rect2(Vector2.ZERO,size),Color("08140f96"))
+		var offset := (size-Vector2(816,548))*0.5
+		draw_set_transform(offset)
+		hover -= offset
+		dialog(s)
+		hover += offset
+		for pair in buttons: pair[0].position += offset
+		draw_set_transform(Vector2.ZERO)
+	if note_timer>0:
+		panel(Rect2(cx-256,79,512,40))
+		words(cx-250,105,notice,16,GOLD,500,false,true)
+
+func words_shadow(t: String,y: float) -> void:
+	var width := ThemeDB.fallback_font.get_string_size(t,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+38
+	draw_rect(Rect2((size.x-width)*0.5,y-23,width,32),Color("101913c9"))
+	words(0,y,t,16,PALE,size.x,false,true)
+
+func goals(s: Dictionary) -> void:
+	panel(Rect2(20,86,298,200))
+	words(40,119,"Vale do Trigo",24,GOLD,-1,true)
+	line(40,133,256)
+	var done := [s.counts.has("house"),s.buildings[5].total>0,s.sales>0,s.expanded,s.people.size()>=50]
+	var lines := ["Construir uma casa","Entregar madeira do lenhador","Vender mercadorias","Adquirir a Margem Leste","Acolher 50 moradores"]
+	for i in 5:
+		jewel(46,155+i*26,4,GREEN if done[i] else LINE)
+		words(60,161+i*26,lines[i],15,GREEN if done[i] else PALE)
+	words_shadow("WASD   Mover mapa     •     Roda   Zoom     •     Clique em uma construção para inspecionar",size.y-80)
+
+func inspect(b: Dictionary) -> void:
+	var x := size.x-331
+	panel(Rect2(x,87,310,260))
+	words(x+19,121,Catalog.ITEMS[b.kind][0],21,GOLD,-1,true)
+	line(x+19,135,270)
+	words(x+19,164,"Obra   %d%%      •      Dia %d"%[b.progress*100,b.day])
+	var c: Dictionary = sim.s.people[b.worker] if b.worker>=0 else {}
+	words(x+19,193,c.name if c else "Sem trabalhador")
+	words(x+19,220,c.state if c else "Em repouso",16,MUTED)
+	if Catalog.JOBS.has(b.kind):
+		words(x+19,249,"Entregas   %d %s"%[b.total,Catalog.JOBS[b.kind][3]],16,GREEN)
+		button(x+18,280,274,43,"Organizar trabalho","people",true)
+	else:
+		words(x+19,249,"Camas   %d"%Catalog.ITEMS[b.kind][5])
+		button(x+18,280,274,43,"Voltar","back")
+
+func catalog() -> void:
+	if footprint.size()>2:
+		draw_polyline(footprint,Color("143622ac"),5,true)
+		draw_polyline(footprint,Color("c9fa91") if not reason else BAD,2.4,true)
+		if kind not in ["road","bridge"]:
+			draw_circle(footprint[0],5,GOLD)
+	panel(Rect2(20,81,286,510))
+	words(38,115,"Construções",24,GOLD,-1,true)
+	for i in 8:
+		var id: String = Catalog.ITEMS.keys()[page*8+i]
+		button(37,134+i*47,252,41,Catalog.ITEMS[id][0],"plan/"+id,kind==id)
+	button(37,524,252,46,"Mais projetos   ›" if page==0 else "‹   Primeiros projetos","flip")
+	var x := size.x-393
+	panel(Rect2(x,84,373,178))
+	words(x+16,116,Catalog.ITEMS[kind][0],21,GOLD,-1,true)
+	words(x+16,146,Catalog.price_tag(kind),15,PALE)
+	words(x+16,173,Catalog.ITEMS[kind][6],14,MUTED)
+	words(x+16,199,"1 construtor automático" if kind!="road" else "Execução imediata",14,MUTED)
+	words(x+16,238,"Clique para construir" if not reason else reason,16,GREEN if not reason else BAD)
+	panel(Rect2(size.x/2-278,size.y-112,556,40))
+	words(size.x/2-275,size.y-86,"WASD   Mover    •    R   Girar    •    Roda   Zoom    •    Q   Cancelar",15,PALE,550,false,true)
+
+func dialog(s: Dictionary) -> void:
+	var titles := {"pause":"Partida em pausa","people":"Moradores e trabalho","realm":"Governo do vale","trade":"Mercado do vale","stock":"Estoque comunal","load":"Carregar partida","settings":"Configurações","help":"Guia do povoado","credits":"Créditos","confirm":"Encerrar a partida?"}
+	panel(Rect2(0,0,816,548))
+	draw_texture_rect(CREST,Rect2(30,20,38,44),false)
+	words(86,52,titles.get(screen,""),28,GOLD,-1,true)
+	button(680,22,111,40,"Voltar   Q","back")
+	line(28,81,760)
+	match screen:
+		"pause":
+			var rows := [["Continuar","back"],["Salvar partida","save"],["Carregar partida","load"],["Configurações","settings"],["Enciclopédia","help"],["Menu principal","confirm"]]
+			for i in rows.size(): button(222,109+i*68,372,51,rows[i][0],rows[i][1],i==0,18)
+		"confirm":
+			words(0,212,"Alterações desde o último salvamento serão perdidas.",20,PALE,816,true,true)
+			button(151,282,245,51,"Cancelar","pause")
+			button(419,282,245,51,"Voltar ao início","title",true)
+		"load":
+			var i := 0
+			for key in slots:
+				var info: String = slots[key]
+				button(67,127+i*88,682,63,info if info else "Espaço vazio","restore/"+key if info else "")
+				i+=1
+		"settings":
+			var settings := [["Distância das sombras","shadow",str(prefs.shadow)+" m"],["Grama","grass","Ligada" if prefs.grass else "Desligada"],["Suavização de bordas","aa","2×" if prefs.aa else "Desligada"],["Tela cheia","fullscreen","Sim" if prefs.fullscreen else "Não"],["Salvar automaticamente","auto",str(prefs.auto)+" min" if prefs.auto else "Não"],["Som e música","audio","Ligados" if prefs.audio else "Desligados"]]
+			for i in settings.size():
+				words(70,139+i*69,settings[i][0],19)
+				button(478,105+i*69,263,50,settings[i][2],"set/"+settings[i][1])
+		"people": roster(s)
+		"stock":
+			var i := 0
+			for key in s.stock:
+				words(64,136+i*50,key.capitalize(),19)
+				words(305,136+i*50,"%d   /   %d"%[s.stock[key],Ledger.capacity(s,key)],18,GOLD)
+				i+=1
+			words(501,136,"Reservas naturais",19,GOLD,-1,true)
+			words(501,183,"Floresta    %d"%s.nature.floresta)
+			words(501,222,"Jazida       %d"%s.nature.jazida)
+			words(64,502,"Consumo diário   •   %d pães para %d moradores"%[s.people.size(),s.people.size()],18,GREEN)
+		"trade":
+			words(42,134,"Tesouro   %d cobres      •      Caravana   %d cobres"%[s.coins,s.bank],19,GOLD,-1,true)
+			var i := 0
+			for key in s.prices:
+				var y := 194+i*122
+				words(43,y,"%s     •     No vale  %d     /     Na caravana  %d"%[key.capitalize(),s.stock[key],s.merchant[key]],17)
+				button(43,y+18,338,47,"Comprar 5  ·  %d cobres"%((s.prices[key]+1)*5),"buy/"+key)
+				button(403,y+18,338,47,"Vender 5  ·  %d cobres"%(s.prices[key]*5),"sell/"+key)
+				i+=1
+			words(43,467,"As cotações mudam a cada amanhecer conforme o estoque.",16,MUTED)
+		"realm":
+			words(35,128,"Vale do Trigo   •   "+("Aldeia" if s.won else "Acampamento"),23,GOLD,-1,true)
+			words(35,168,"Margem Leste   •   "+("Integrada" if s.expanded else "Requer casa administrativa"))
+			if not s.expanded: button(506,134,275,48,"Adquirir   ·   500 cobres","expand",true)
+			words(35,221,"Livro das crônicas",20,GOLD,-1,true)
+			for i in mini(7,s.history.size()): words(35,260+34*i,s.history[i],16)
+			words(35,516,"Meta   •   50 moradores, 50 pães, fazenda, moinho e padaria ativos, caminho, venda e expansão.",15,MUTED)
+		"help","credits":
+			var lines := ["WASD   Caminhar ou mover o mapa. Shift   Correr. Espaço   Saltar.","Mouse   Olhar. Roda   Aproximar. V, Tab ou M   Alternar a vista aérea.","B   Escolha uma casa e clique em terreno livre. R   Girar. Q   Voltar.","P   Selecione alguém livre e uma vaga. O morador levará a produção ao centro.","O lenhador e o moinho já estão disponíveis. I   Conferir estoque.","Erga fazenda e padaria. Atribua lavrador, moleiro e padeiro para repor o pão.","T   Negociar. K   Comprar terras e ler crônicas. E   Inspecionar de perto.","1 a 4   Velocidade. F3   Diagnóstico. F5   Salvar. Esc   Pausar.","Famílias chegam à meia-noite com camas, pão e ânimo de pelo menos 60%."]
+			if screen=="credits": lines = ["KINGS MEDIEVAL     •     The First Settlement","Direção e concepção   •   Documento mestre Kings Medieval","Desenvolvimento assistido por Codex","Modelos, materiais, paisagem e brasão criados para o projeto.","Motor Godot 4.7.2   •   godotengine.org/license","Tipografia DejaVu Serif   •   Licença Bitstream Vera","Licenças completas acompanham a distribuição."]
+			for i in lines.size(): words(39,130+i*45,lines[i],16,PALE)
+
+func roster(s: Dictionary) -> void:
+	var c: Dictionary = s.people[person]
+	var count := ceili(s.people.size()/8.0)
+	for i in 8:
+		var id := page*8+i
+		if id>=s.people.size(): break
+		var other: Dictionary = s.people[id]
+		button(26,98+i*47,316,40,other.name+"   ·   "+("Livre" if other.job<0 else "Ocupado"),"person/"+str(id),id==person,15)
+	button(26,482,316,42,"Lista   %d / %d     ›"%[page+1,count],"more")
+	words(377,125,c.name,23,GOLD,-1,true)
+	var label := "Sem profissão"
+	if c.job>=0:
+		var b: Dictionary = s.buildings[c.job]
+		label = Catalog.ITEMS[b.kind][0]
+	words(377,161,label+"   •   "+c.state,16)
+	words(377,191,"Moradia   •   "+Catalog.ITEMS[s.buildings[c.home].kind][0]+"  Nº "+str(c.home+1),15,MUTED)
+	line(377,210,400)
+	if c.job>=0:
+		button(377,236,395,48,"Dispensar do trabalho","assign/-1",true)
+	else:
+		var jobs := []
+		for site in s.buildings:
+			if site.worker<0 and site.progress>=1 and Catalog.JOBS.has(site.kind): jobs.append(site)
+		words(377,242,"Vagas disponíveis   •   %d"%jobs.size(),17,GOLD)
+		for i in 4:
+			if job_page*4+i>=jobs.size(): break
+			var site: Dictionary = jobs[job_page*4+i]
+			button(377,257+i*52,395,44,"Atribuir   •   "+Catalog.JOBS[site.kind][0]+"   Nº "+str(site.id+1),"assign/"+str(site.id),i==0)
+		if jobs.size()>4: button(377,473,395,46,"Outras vagas   ›","jobs/"+str(ceili(jobs.size()/4.0)))

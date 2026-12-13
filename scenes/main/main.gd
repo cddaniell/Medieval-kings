@@ -1,0 +1,345 @@
+extends Node3D
+var closing := false
+var started := Time.get_ticks_msec()
+var valley := Valley.new()
+var camera := ViewRig.new()
+var sim := Settlement.new()
+var sound := Soundscape.new()
+var hero := Traveler.new()
+var ui := Hud.new()
+var profile := Profile.new()
+var crowd: Array[Traveler] = []
+var preview := MeshInstance3D.new()
+var tint := StandardMaterial3D.new()
+var target := Vector2.ZERO
+var angle := 0.0
+var accumulator := 0.0
+var auto_timer := 0.0
+var auto_index := 0
+var near_id := -1
+var clock := 0.0
+var dragging := false
+var capture_frame := -10
+var rotation_time := 0.0
+
+func _ready() -> void:
+	get_tree().auto_accept_quit = false
+	add_child(valley)
+	add_child(camera)
+	camera.landscape = valley
+	add_child(hero)
+	add_child(sound)
+	add_child(preview)
+	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	preview.material_override = tint
+	preview.visible = false
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	layer.add_child(ui)
+	ui.prefs = profile.values
+	profile.apply(valley)
+	bind_sim()
+	ui.has_save = Archive.latest()!=""
+	change("title")
+	camera.title(0)
+	profile.startup_ms = Time.get_ticks_msec()-started
+
+func bind_sim() -> void:
+	ui.sim = sim
+	sim.message.connect(ui.toast)
+	sim.message.connect(func(_note: String) -> void: sound.bell())
+	sim.changed.connect(sync)
+	sync()
+
+func sync() -> void:
+	valley.sync(sim.s.buildings)
+	while crowd.size()<sim.s.people.size():
+		var c := Traveler.new(crowd.size())
+		crowd.append(c)
+		add_child(c)
+		c.position = Land.at(sim.s.people[crowd.size()-1].pos)
+
+func start(data: Dictionary = {}) -> void:
+	for model in valley.structures.values(): model.queue_free()
+	valley.structures.clear()
+	valley.clearings.clear()
+	for sector in valley.active.values(): sector.queue_free()
+	valley.active.clear()
+	valley.wheels.clear()
+	for c in crowd: c.queue_free()
+	crowd.clear()
+	sim = Settlement.new(data)
+	bind_sim()
+	ui.playing = true
+	ui.person = 0
+	ui.selection = -1
+	ui.speed = 1
+	camera.overhead = false
+	camera.jump = 0
+	camera.vy = 0
+	camera.move(sim,hero,0,false)
+	camera.follow(sim,hero,0,true)
+	accumulator = 0
+	auto_timer = 0
+	change("")
+	ui.toast("Vale do Trigo   •   Dia %d"%sim.s.day)
+
+func change(page: String) -> void:
+	ui.screen = page
+	ui.page = 0
+	ui.job_page = 0
+	dragging = false
+	if page=="title":
+		ui.playing = false
+		ui.has_save = Archive.latest()!=""
+		hero.visible = false
+		ui.note_timer = 0
+	if page=="load":
+		ui.slots.clear()
+		for key in ["manual","rapido","auto","auto2"]:
+			var data := Archive.restore(key)
+			var label: String = {"rapido":"Rápido","auto":"Automático I","auto2":"Automático II","manual":"Manual"}[key]
+			ui.slots[key] = "" if data.is_empty() else "%s    •    Vale do Trigo    •    Dia %d    •    %d moradores    •    %d min"%[label,data.day,data.people.size(),data.played/60.0]
+	if page=="build":
+		if not camera.overhead and sim.s.player.distance_to(Vector2(1,11))<4: camera.focus = Vector2(-11,6)
+		camera.overhead = true
+		plan("house")
+	preview.visible = page=="build"
+	ui.aerial = camera.overhead
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if page=="" and not camera.overhead else Input.MOUSE_MODE_VISIBLE
+	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED: capture_frame = Engine.get_process_frames()
+
+func plan(kind: String) -> void:
+	ui.kind = kind
+	angle = 0
+	preview.mesh = Craft.new().model(kind,0)
+	update_plan(get_viewport().get_mouse_position())
+
+func update_plan(point: Vector2) -> void:
+	target = camera.cursor(point)
+	if ui.kind=="bridge" and absf(target.x-Land.RIVER)<10:
+		target.x = Land.RIVER
+		target.y = roundf(target.y)
+	preview.position = Land.at(target)
+	preview.rotation.y = angle
+	if ui.kind=="bridge": preview.position.y = 0
+	ui.reason = sim.validate(ui.kind,target,angle)
+	tint.albedo_color = Color("70c37f73") if ui.reason=="" else Color("e9756388")
+	ui.footprint.clear()
+	for i in 49:
+		var a := angle+TAU*i/48
+		var delta := Vector2(sin(a),cos(a))*float(Catalog.ITEMS[ui.kind][1])
+		if ui.kind in ["road","bridge"]:
+			var extent := Vector2(9,1.8) if ui.kind=="bridge" else Vector2(1.2,2.5)
+			delta = Vector2(1 if i<12 or i>=36 else -1,1 if i<24 or i>=48 else -1)*extent
+			delta = delta.rotated(-angle)
+		ui.footprint.append(camera.unproject_position(Land.at(target+delta)))
+
+func save(slot: String) -> void:
+	var t := Time.get_ticks_msec()
+	var ok := Archive.save(slot,sim.s)
+	profile.save_ms = Time.get_ticks_msec()-t
+	ui.toast("Partida salva   •   Dia %d"%sim.s.day if ok else "Não foi possível salvar.")
+
+func restore(slot: String) -> void:
+	var t := Time.get_ticks_msec()
+	var data := Archive.restore(slot)
+	if data.is_empty():
+		ui.toast("Partida inválida ou ausente.")
+		return
+	start(data)
+	profile.load_ms = Time.get_ticks_msec()-t
+
+func act(action: String) -> void:
+	var value := action.get_slice("/",1)
+	var result := ""
+	match action.get_slice("/",0):
+		"new": start()
+		"continue": restore(Archive.latest())
+		"restore": restore(value)
+		"save": save("manual")
+		"quit": close_game()
+		"back":
+			if not ui.playing: change("title")
+			elif ui.screen in ["load","confirm","settings","help"]: change("pause")
+			else: change("")
+		"view":
+			camera.overhead = not camera.overhead
+			change("")
+		"plan": plan(value)
+		"flip": ui.page = 1-ui.page
+		"person":
+			ui.person = value.to_int()
+			ui.job_page = 0
+		"more": ui.page = (ui.page+1)%ceili(sim.s.people.size()/8.0)
+		"jobs": ui.job_page = (ui.job_page+1)%value.to_int()
+		"assign":
+			result = sim.assign(ui.person,value.to_int())
+			ui.job_page = 0
+			if not result: result = "Trabalho atualizado."
+		"buy","sell":
+			result = Ledger.trade(sim.s,value,action.begins_with("buy"))
+			if sim.s.sales==1 and action.begins_with("sell") and result=="Venda concluída.":
+				sim.record("Primeira exportação de "+value+".")
+		"expand": result = sim.expand()
+		"set":
+			profile.change(value)
+			profile.apply(valley)
+		_: change(action)
+	if result: ui.toast(result)
+
+func select_world(p: Vector2) -> void:
+	if ui.screen=="build":
+		update_plan(p)
+		var result := sim.construct(ui.kind,target,angle)
+		if result: ui.toast(result)
+		elif ui.kind!="road":
+			ui.selection = sim.s.buildings.size()-1
+			change("inspect")
+			ui.toast("Materiais reservados. Obra iniciada.")
+		return
+	var best := 85.0
+	var found := -1
+	for b in sim.s.buildings:
+		var midpoint: Vector3 = Land.at(b.pos)+Vector3.UP*(0 if b.kind in ["road","bridge"] else 1.6)
+		if camera.is_position_behind(midpoint): continue
+		var delta := camera.unproject_position(midpoint).distance_to(p)
+		if delta<best:
+			found = b.id
+			best = delta
+	ui.selection = found
+	change("inspect" if found>=0 else "")
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and Input.mouse_mode==Input.MOUSE_MODE_VISIBLE:
+		var action := ui.clicked(event.position)
+		if action: act(action)
+		elif camera.overhead and ui.screen in ["","inspect","build"] and event.position.y>64 and event.position.y<ui.size.y-67:
+			if ui.screen=="build" and (event.position.x<310 or (event.position.x>ui.size.x-400 and event.position.y<270)): return
+			select_world(event.position)
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key = camera.bindings.command(event.keycode)
+		if key in [KEY_ESCAPE,KEY_Q] and ui.screen!="title":
+			if ui.screen!="": act("back")
+			elif key==KEY_ESCAPE: change("pause")
+			elif camera.overhead: act("view")
+			return
+		if not ui.playing: return
+		if key==KEY_F5: save("rapido")
+		if key==KEY_F3:
+			profile.shown = not profile.shown
+			RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),profile.shown)
+		var keys := {KEY_P:"people",KEY_T:"trade",KEY_I:"stock",KEY_K:"realm",KEY_B:"build"}
+		if keys.has(key) and ui.screen not in ["pause","confirm","settings","load","help"]:
+			change("" if ui.screen==keys[key] else keys[key])
+			return
+		if not ui.screen in ["","inspect","build"]: return
+		match key:
+			KEY_V,KEY_TAB,KEY_M: act("view")
+			KEY_R:
+				if ui.screen=="build" and ui.kind!="bridge": angle += PI/12
+			KEY_SPACE:
+				if camera.jump==0 and not camera.overhead: camera.vy = 6.3
+			KEY_E,KEY_F:
+				if near_id>=0 and not camera.overhead:
+					ui.selection = near_id
+					camera.overhead = true
+					change("inspect")
+			KEY_1,KEY_2,KEY_3,KEY_4: ui.speed = [1,2,5,10][key-KEY_1]
+	if not ui.screen in ["","build","inspect"]: return
+	if event is InputEventMouseButton:
+		if event.button_index==MOUSE_BUTTON_RIGHT: dragging = event.pressed
+		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			var d := 1 if event.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1
+			if camera.overhead: camera.altitude = clampf(camera.altitude+d*4,14,155)
+			else: camera.distance = clampf(camera.distance+d*0.48,2.6,9)
+	if event is InputEventMouseMotion and (not camera.overhead or dragging):
+		if Engine.get_process_frames()-capture_frame<2 or event.relative.length()>320: return
+		sim.s.yaw -= event.relative.x*0.004
+		if not camera.overhead: camera.pitch = clampf(camera.pitch+event.relative.y*0.003,-0.14,1.08)
+
+func villagers(dt: float) -> int:
+	var visible_count := 0
+	for c in sim.s.people:
+		var model := crowd[c.id]
+		var goal := Land.floor_at(c.pos,sim.routes.bridges)
+		var dist := camera.position.distance_to(goal)
+		model.visible = dist<300
+		if not model.visible: continue
+		visible_count += 1
+		var diff := goal-model.position
+		model.position = model.position.lerp(goal,minf(1,dt*8))
+		if dist<120:
+			model.pack.visible = not c.cargo.is_empty()
+			if dist<40 or (Engine.get_process_frames()+c.id)%4==0:
+				model.walk(Vector2(diff.x,diff.z),dt if dist<40 else dt*4)
+	return visible_count
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): close_game()
+
+func close_game() -> void:
+	if closing: return
+	closing = true
+	set_process(false)
+	set_process_input(false)
+	sound.silence()
+	await get_tree().create_timer(0.32).timeout
+	get_tree().quit()
+
+func _process(delta: float) -> void:
+	var dt := minf(0.1,delta)
+	clock += dt
+	valley.animate(dt)
+	if ui.screen=="title":
+		camera.title(clock)
+		valley.stream(Vector2.ZERO)
+		valley.sun(9+sin(clock*0.07))
+		for c in sim.s.people:
+			var model := crowd[c.id]
+			var t: float = clock*0.34+c.id*2.5
+			var p := Vector2(sin(t*0.6)*1.24,cos(t)*10+1)
+			p.x += Land.path_x(p.y)
+			model.visible = c.id<7
+			model.position = Land.at(p)
+			model.walk(Vector2(0,-sin(t)),dt)
+		return
+	if not ui.screen in ["","build","inspect"]: return
+	sim.s.played += dt
+	auto_timer += dt
+	if profile.values.auto>0 and auto_timer>=profile.values.auto*60:
+		save(["auto","auto2"][auto_index])
+		auto_index = 1-auto_index
+		auto_timer = 0
+	accumulator += minf(delta,0.5)*ui.speed
+	if accumulator>=0.2:
+		while accumulator>=0.2:
+			sim.tick(0.2)
+			accumulator -= 0.2
+		valley.sync(sim.s.buildings)
+		valley.sun(sim.s.hour)
+	var last: Vector2 = sim.s.player
+	camera.move(sim,hero,dt,true)
+	if camera.jump==0: sound.update(last.distance_to(sim.s.player),sim.routes.on_road(sim.s.player),sim.s.hour)
+	camera.follow(sim,hero,dt)
+	valley.stream(camera.focus)
+	if ui.screen=="build":
+		if camera.bindings.held(KEY_R) and ui.kind!="bridge":
+			rotation_time += dt
+			if rotation_time>0.25: angle += dt*1.8
+		else: rotation_time = 0.0
+		update_plan(get_viewport().get_mouse_position())
+	near_id = -1
+	ui.hint = ""
+	var nearest := 2.45
+	for b in sim.s.buildings:
+		var d: float = sim.s.player.distance_to(b.pos)-Catalog.ITEMS[b.kind][1]
+		if d<nearest:
+			near_id = b.id
+			nearest = d
+			ui.hint = "E    Inspecionar   •   "+Catalog.ITEMS[b.kind][0]
+	var count := villagers(dt)
+	ui.debug = profile.report(sim,count,valley.active.size(),get_viewport()) if profile.shown else ""

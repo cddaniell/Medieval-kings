@@ -1,0 +1,19 @@
+# Kings Medieval • The First Settlement
+
+A primeira campanha é um jogo de construção e gerenciamento offline em terceira pessoa, sem combate. O protagonista vive no Vale do Trigo, território fictício de inspiração europeia entre os séculos XII e XIV. A unidade de decisão é a vaga de trabalho. Cada contratação reduz o contingente livre que pode erguer outra casa.
+
+## Ritmo e decisões
+
+O jogador chega pela estrada sul com dez moradores. Cinco tendas oferecem dez camas. A taverna recebe mais três pessoas. Um posto madeireiro, um moinho, uma feira e uma ponte herdados permitem trabalhar e negociar desde o início. Esta infraestrutura é uma escolha do protótipo para ensinar o ciclo sem exigir um tutorial obrigatório.
+
+O jogador pode explorar cerca de um quilômetro quadrado, atravessar o rio livremente e comprar o direito de construir a leste. Na fase inicial, precisa escolher entre consumir madeira em abrigos e investir na cadeia do pão. A reserva de cobre permite comprar alimento em uma crise. Instalar uma fazenda na várzea favorece a colheita. O poço pode compensar uma posição menos fértil.
+
+A cada 240 segundos simulados vira o dia. A estação dura cinco dias. Se houver pão para o dia seguinte, ânimo de pelo menos 60 e vagas, uma moradia recebe migrantes. A meta é ter 50 pessoas, reservas, os três ofícios da cadeia do pão em funcionamento com entregas anteriores, uma venda, um trecho de caminho e a segunda terra. O teste de vitória é diário. Não há derrota automática nem envelhecimento nesta edição.
+
+## Memória e continuidade
+
+As crônicas registram obras, migrações, escassez, primeira exportação, expansão e fundação da aldeia. Os prédios mantêm identidade, data e entregas. O próximo passo é associar esses marcos a famílias, propriedades e audiências. Sucessão, política, religião e conflitos pertencem às fases futuras.
+
+## Escala do catálogo
+
+Os 15 tipos iniciais têm custo e efeito definidos em Catalog, além do caminho. A meta de longo prazo é 100 projetos e variantes, distribuídos entre residências (14), agropecuária (18), transformação (21), comércio (10), administração (9), comunidade e religião (13) e infraestrutura territorial (15). Uma variante deve alterar ao menos uma decisão real, como capacidade, manutenção, produção ou disponibilidade de terreno.
