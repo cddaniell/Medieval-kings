@@ -1,0 +1,35 @@
+# Movimento • The Living Valley
+
+## Controles e resposta
+
+O controle em terceira pessoa usa a direção da câmera. WASD escolhe o rumo, Shift acelera e Espaço inicia o salto. Soltar a direção inicia a frenagem. Trocar para a câmera aérea interrompe o deslocamento do fundador. O ritmo do protagonista é independente da velocidade de produção.
+
+| Parâmetro | Valor inicial |
+|---|---|
+| Caminhada | 1,72 m/s |
+| Corrida | 4,95 m/s |
+| Aceleração para andar e correr | 7,4 e 10,5 m/s² |
+| Frenagem em solo | 15,7 m/s² |
+| Controle no ar | 2,8 m/s² |
+| Distância de um ciclo completo | Cerca de 1,53 m andando e 3,26 m correndo |
+| Alcance nominal de coxa e perna | 0,420 e 0,406 m |
+
+A partir da velocidade máxima em terreno plano e livre, a desaceleração ideal dura cerca de 0,32 s e percorre 0,78 m. Esses dois números são estimativas cinemáticas. O resultado discreto varia com o intervalo dos quadros. O movimento usa deslocamento médio durante o passo e subdivisões de até 16 cm para verificar obstáculos. O passo visual usa o avanço efetivo após as colisões.
+
+## Poses
+
+Cada ciclo alterna apoio, retirada do calcanhar, avanço da perna e novo contato. A função de apoio encurta na corrida. O controlador guarda a posição mundial do tornozelo no início da fase de apoio, solta o vínculo antes da saída e reduz sua influência em curvas ou diferenças bruscas de velocidade. As pernas usam cinemática inversa de dois segmentos. A direção de flexão do joelho vem do eixo frontal do corpo. A altura de cada tornozelo considera Land e o plano do tabuleiro das pontes. Ao soltar a direção, os pés voltam para uma base ligeiramente assimétrica em dois tempos. A bacia redistribui o peso, os ombros relaxam e a bolsa e a capa perdem o balanço gradualmente.
+
+Há 20 ossos no fundador e 17 por modelo de morador. A respiração afeta mãos, peito e braços. A cabeça faz pequenas mudanças de direção no repouso. O ritmo da parte superior do corpo varia com a carga, o trabalho, a velocidade e o salto. O som de contato é emitido pela mudança de fase e pelo pouso. O timbre varia entre trilhas e campo.
+
+A posição dos moradores acompanha o estado lógico com aproximação gradual. Ao passar pelo fundador, um deslocamento visual curto abre espaço perto da câmera. A movimentação dos animais terrestres alterna marcha, curva e descanso. O deslocamento real controla o ciclo das patas. As andorinhas alternam batidas e planeio. As aves aquáticas e os peixes oscilam com ritmos diferentes. As pás do moinho ganham e perdem velocidade por aproximação gradual.
+
+## Verificação
+
+O teste `tests/motion.gd` aciona W por dois segundos, mantém Shift e W por mais dois, solta ambas as teclas e observa a estabilização. Ele percorre o mesmo corredor de campo com passos fixos de 1/30, 1/60 e 1/120 s. Confere aceleração, limites de velocidade, repouso, flexão no pouso, contatos, rotações, deslocamento longitudinal do tornozelo esquerdo na parte estável do apoio e variação vertical da bacia. Os números registrados em TEST_RUN.txt são testes de cálculo. Não medem a cadência de renderização nem toda a superfície das solas.
+
+O vídeo de 21 segundos é reconstruído por `tools/reel.sh` em Linux com Godot, uma tela gráfica, Python 3 e FFmpeg. A primeira vista usa a câmera normal. A câmera lateral acompanha um percurso controlado por teclado simulado. O restante usa câmeras de apresentação dentro do vale. O tempo é fixo em 30 amostras por segundo. Música, vento e passos do jogo são mixados na codificação do vídeo. O áudio dos passos usa os instantes de contato do mesmo percurso. A taxa do vídeo é independente da velocidade de renderização do computador.
+
+## Limites
+
+A animação é procedural. A posição dos pés usa a função de altura do mapa e pode apresentar pequenos deslizamentos em giros rápidos, mudanças de inclinação e bordas da ponte. Não há simulação física completa de tecidos, captura de movimento ou colisão detalhada de mãos com equipamentos. Os gestos de trabalho são genéricos. Os moradores ainda podem se cruzar. A fauna é uma camada visual com trajetos locais. Os estados de pose transitórios são reconstruídos ao carregar uma partida.

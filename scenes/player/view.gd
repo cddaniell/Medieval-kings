@@ -4,21 +4,24 @@ var bindings := Bindings.new()
 var landscape: Valley
 var overhead := false
 var focus := Vector2.ZERO
-var distance := 5.2
+var distance := 3.88
 var altitude := 30.0
-var pitch := 0.16
+var pitch := 0.065
 var vy := 0.0
 var jump := 0.0
+const WALK := 1.72
+const RUN := 4.95
+var velocity := Vector2.ZERO
 
 func _ready() -> void:
-	fov = 60
+	fov = 56
 	far = 1100
 	near = 0.08
 	current = true
 
 func title(t: float) -> void:
-	position = Vector3(-2.9+sin(t*0.08)*1.6,3.3,12.3)
-	look_at(Vector3(0,2.33,-6))
+	position = Vector3(0.32+sin(t*0.08)*0.86,2.4,12.7)
+	look_at(Vector3(-2.1,2.8,-6))
 
 func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 	var s := sim.s
@@ -27,23 +30,38 @@ func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 	if enabled:
 		input = Vector2(int(bindings.held(KEY_D))-int(bindings.held(KEY_A)),int(bindings.held(KEY_S))-int(bindings.held(KEY_W))).normalized()
 	var dir := input.rotated(-s.yaw)
+	var previous: Vector2 = s.player
 	if overhead:
 		focus = (focus+dir*altitude*dt*(1.5 if run else 0.62)).clamp(Vector2(-485,-485),Vector2(485,485))
-		dir = Vector2.ZERO
+		velocity = Vector2.ZERO
 	else:
-		var step := dir*dt*(6.8 if run else 3.7)
-		for part in [Vector2(step.x,0),Vector2(0,step.y)]:
-			if not sim.routes.blocked(s.player+part) and not landscape.at_trunk(s.player+part): s.player += part
+		var goal := dir*(RUN if run else WALK)
+		var braking := velocity.dot(goal)<=0.0 or goal.length_squared()<velocity.length_squared()
+		var acceleration := 15.7 if braking else (10.5 if run else 7.4)
+		if jump>0.0: acceleration = 2.8
+		var last := velocity
+		velocity = velocity.move_toward(goal,acceleration*dt)
+		var step := (velocity+last)*0.5*dt
+		var pieces := maxi(1,ceili(step.length()/0.16))
+		for i in pieces:
+			for axis in 2:
+				var next: Vector2 = s.player
+				next[axis] += step[axis]/pieces
+				if sim.routes.blocked(next) or landscape.at_trunk(next):
+					velocity[axis] = 0
+				else: s.player = next
 		focus = s.player
 	vy -= dt*18
 	jump = maxf(0,jump+vy*dt)
 	if jump==0: vy = 0.0
 	hero.position = Land.floor_at(s.player,sim.routes.bridges)+Vector3.UP*jump
-	hero.walk(dir,dt,run)
+	hero.jumping = jump>0.0
+	var actual: Vector2 = (s.player-previous)/dt if dt>0 else Vector2.ZERO
+	hero.walk(actual,dt,not Land.deck(s.player,sim.routes.bridges))
 
 func follow(sim: Settlement, hero: Traveler, dt: float, instant := false) -> void:
 	var angle := 1.05 if overhead else pitch
-	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*1.37
+	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*1.22
 	var basis_target := Basis(Vector3.UP,sim.s.yaw)*Basis(Vector3.RIGHT,-angle)
 	var length := altitude if overhead else distance
 	if not overhead:

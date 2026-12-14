@@ -61,12 +61,12 @@ func title_menu(continuable: bool) -> void:
 	jewel(384,y+55,4)
 	words(0,y+144,"KINGS",65,GOLD,464,true,true)
 	words(0,y+185,"M E D I E V A L",33,PALE,464,true,true)
-	words(0,y+221,"T H E   F I R S T   S E T T L E M E N T",12,GOLD,464,false,true)
+	words(0,y+221,"T H E   L I V I N G   V A L L E Y",12,GOLD,464,false,true)
 	var rows := [["Continuar","continue" if continuable else ""],["Novo reino","new"],["Carregar partida","load"],["Configurações","settings"],["Enciclopédia","help"],["Créditos","credits"],["Sair","quit"]]
 	for i in rows.size():
 		button(87,y+258+i*46,290,39,rows[i][0],rows[i][1],i==int(not continuable),18)
-	words(26,size.y-20,"0.1.0     /     EDIÇÃO DE DESENVOLVIMENTO",12,MUTED)
-	words(size.x-218,size.y-25,"VALE DO TRIGO",15,PALE,200,true,true)
+	words(26,size.y-20,"0.2.0     /     EDIÇÃO DE DESENVOLVIMENTO",12,MUTED)
+	button(size.x-264,size.y-72,232,45,"Visitar vila demonstrativa","demo",true,16)
 
 func icon(x: float,y: float,key: String) -> void:
 	var p := Vector2(x,y)

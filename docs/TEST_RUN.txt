@@ -3,6 +3,19 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 OK: menu, câmera, rotação, obra, vaga, transporte, recarga, painéis e 16 modelos.
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
+Partida 0.1.0 preservada na leitura e regravação. Dia 1 • 10 moradores.
+Vila dia 5 • 6 ofícios ativos • 28 pessoas • 24 construções • 13 espécies.
+OK • esqueletos, cinco perfis, F2, setores, estações, lanternas e restauração da vila.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Movimento a 30 Hz • contatos 11 • deslocamento máximo em apoio estável Z (m/quadro) 0.00000095367432 • variação máxima Y da bacia (m/quadro) 0.0440000006929 • fim (17.0, -0.016422, 3.521218)
+Movimento a 60 Hz • contatos 11 • deslocamento máximo em apoio estável Z (m/quadro) 0.00000095367432 • variação máxima Y da bacia (m/quadro) 0.02200000081211 • fim (17.0, -0.016379, 3.546972)
+Movimento a 120 Hz • contatos 11 • deslocamento máximo em apoio estável Z (m/quadro) 0.00000095367432 • variação máxima Y da bacia (m/quadro) 0.01100000180304 • fim (17.0, -0.016356, 3.560766)
+OK • desobstrução de câmera e retorno à visibilidade.
+OK • meia-volta, estabilização e pausa de uma ave após caminhar.
+OK • caminhada, corrida, frenagem, repouso e pouso.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
 Dia 5   moradores 23   pão 200   ânimo 92
 Dia 6   moradores 28   pão 200   ânimo 95
 Dia 7   moradores 33   pão 200   ânimo 98
@@ -32,10 +45,44 @@ Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "br
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
-10 moradores / média em 50 ticks (µs): 17.26
-50 moradores / média em 50 ticks (µs): 66.46
-100 moradores / média em 50 ticks (µs): 146.12
-500 moradores / média em 50 ticks (µs): 605.58
-1000 moradores / média em 50 ticks (µs): 1231.74
-5000 moradores / média em 50 ticks (µs): 6181.5
-10000 moradores / média em 50 ticks (µs): 13095.78
+10 moradores / média em 50 ticks (µs): 17.18
+50 moradores / média em 50 ticks (µs): 66.56
+100 moradores / média em 50 ticks (µs): 127.12
+500 moradores / média em 50 ticks (µs): 597.54
+1000 moradores / média em 50 ticks (µs): 1240.12
+5000 moradores / média em 50 ticks (µs): 6505.36
+10000 moradores / média em 50 ticks (µs): 13060.02
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Menu (1280, 720) 502.0 chamadas, 799572.0 primitivas
+Caminhada (1280, 720) 566.0 chamadas, 851864.0 primitivas
+Vale (1280, 720) 518.0 chamadas, 850570.0 primitivas
+Médio • 7 quadros em ms [318.997, 320.613, 321.79, 326.894, 352.872, 363.646, 400.186] mediana 326.894 memória estática 135914608
+Anoitecer (1280, 720) 551.0 chamadas, 877505.0 primitivas
+Obra (1280, 720) 589.0 chamadas, 654879.0 primitivas
+Aldeia (1280, 720) 722.0 chamadas, 940470.0 primitivas
+Ribeira (1280, 720) 187.0 chamadas, 504253.0 primitivas
+Padaria (1280, 720) 204.0 chamadas, 678897.0 primitivas
+Casa (1280, 720) 507.0 chamadas, 974260.0 primitivas
+Fundador (1280, 720) 201.0 chamadas, 579421.0 primitivas
+Moinho (1280, 720) 202.0 chamadas, 496018.0 primitivas
+Feira (1280, 720) 513.0 chamadas, 941185.0 primitivas
+Preferencias (1280, 720) 413.0 chamadas, 495301.0 primitivas
+Economico (1280, 720) 199.0 chamadas, 297286.0 primitivas
+Econômico • 7 quadros em ms [107.222, 118.834, 120.99, 122.822, 131.499, 146.222, 150.28] mediana 122.822 memória estática 136673178
+
+14/12/2026 • Exportação e reabertura da edição de desenvolvimento
+Godot Linux sem interface, 100 quadros • saída 0
+Executável Windows x64 via Wine 10 • menu, continuar 0.1.0, pausa, menu principal e sair • saída 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+WARNING: Failed to get SDR white level for adapterId: 0x00000000000003F2, id: 0
+   at: _get_sdr_white_level_for_hmonitor (platform/windows/display_server_windows.cpp:1740)
+
+Passeio renderizado com passo fixo • dados do vídeo
+stream|codec_name=h264|width=1280|height=720|duration=21.000000|nb_frames=630
+stream|codec_name=aac|duration=21.000000|nb_frames=494

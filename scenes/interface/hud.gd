@@ -1,6 +1,7 @@
 class_name Hud
 extends Parchment
 var sim: Settlement
+var hide_interface := false
 var screen := "title"
 var has_save := false
 var playing := false
@@ -33,6 +34,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not sim: return
 	buttons.clear()
+	if hide_interface and screen=="": return
 	var s := sim.s
 	var cx := size.x/2
 	if screen=="title":
@@ -51,8 +53,8 @@ func _draw() -> void:
 				words(cx-225,size.y-93,hint,16,GOLD,450,false,true)
 			panel(Rect2(cx-337,size.y-58,674,38))
 			words(cx-335,size.y-33,"WASD   Caminhar       B   Construir       P   Moradores       V   Vista aérea       Esc   Menu",15,PALE,670,false,true)
-			if s.day==1 and not s.counts.has("house"):
-				words_shadow("Erga a primeira casa com B e atribua um lenhador com P.",size.y-140)
+			if s.day==1 and not s.counts.has("house") and hint=="" and note_timer<=0:
+				words_shadow("Erga uma casa com B e atribua um lenhador com P.",size.y-87)
 		if debug!="":
 			panel(Rect2(size.x-322,82,302,273))
 			var row := 0
@@ -148,10 +150,10 @@ func dialog(s: Dictionary) -> void:
 				button(67,127+i*88,682,63,info if info else "Espaço vazio","restore/"+key if info else "")
 				i+=1
 		"settings":
-			var settings := [["Distância das sombras","shadow",str(prefs.shadow)+" m"],["Grama","grass","Ligada" if prefs.grass else "Desligada"],["Suavização de bordas","aa","2×" if prefs.aa else "Desligada"],["Tela cheia","fullscreen","Sim" if prefs.fullscreen else "Não"],["Salvar automaticamente","auto",str(prefs.auto)+" min" if prefs.auto else "Não"],["Som e música","audio","Ligados" if prefs.audio else "Desligados"]]
+			var settings := [["Qualidade gráfica","quality",Profile.NAMES[prefs.quality]],["Distância das sombras","shadow",str(prefs.shadow)+" m"],["Grama","grass","Ligada" if prefs.grass else "Desligada"],["Suavização de bordas","aa","2×" if prefs.aa else "Desligada"],["Tela cheia","fullscreen","Sim" if prefs.fullscreen else "Não"],["Salvar automaticamente","auto",str(prefs.auto)+" min" if prefs.auto else "Não"],["Som e música","audio","Ligados" if prefs.audio else "Desligados"]]
 			for i in settings.size():
-				words(70,139+i*69,settings[i][0],19)
-				button(478,105+i*69,263,50,settings[i][2],"set/"+settings[i][1])
+				words(70,136+i*60,settings[i][0],19)
+				button(478,104+i*60,263,45,settings[i][2],"set/"+settings[i][1])
 		"people": roster(s)
 		"stock":
 			var i := 0
@@ -181,8 +183,8 @@ func dialog(s: Dictionary) -> void:
 			for i in mini(7,s.history.size()): words(35,260+34*i,s.history[i],16)
 			words(35,516,"Meta   •   50 moradores, 50 pães, fazenda, moinho e padaria ativos, caminho, venda e expansão.",15,MUTED)
 		"help","credits":
-			var lines := ["WASD   Caminhar ou mover o mapa. Shift   Correr. Espaço   Saltar.","Mouse   Olhar. Roda   Aproximar. V, Tab ou M   Alternar a vista aérea.","B   Escolha uma casa e clique em terreno livre. R   Girar. Q   Voltar.","P   Selecione alguém livre e uma vaga. O morador levará a produção ao centro.","O lenhador e o moinho já estão disponíveis. I   Conferir estoque.","Erga fazenda e padaria. Atribua lavrador, moleiro e padeiro para repor o pão.","T   Negociar. K   Comprar terras e ler crônicas. E   Inspecionar de perto.","1 a 4   Velocidade. F3   Diagnóstico. F5   Salvar. Esc   Pausar.","Famílias chegam à meia-noite com camas, pão e ânimo de pelo menos 60%."]
-			if screen=="credits": lines = ["KINGS MEDIEVAL     •     The First Settlement","Direção e concepção   •   Documento mestre Kings Medieval","Desenvolvimento assistido por Codex","Modelos, materiais, paisagem e brasão criados para o projeto.","Motor Godot 4.7.2   •   godotengine.org/license","Tipografia DejaVu Serif   •   Licença Bitstream Vera","Licenças completas acompanham a distribuição."]
+			var lines := ["WASD   Caminhar ou mover o mapa. Shift   Correr. Espaço   Saltar.","Mouse   Olhar. Roda   Aproximar. V, Tab ou M   Alternar a vista aérea.","B   Escolha uma casa e clique em terreno livre. R   Girar. Q   Voltar.","P   Selecione alguém livre e uma vaga. O morador levará a produção ao centro.","O lenhador e o moinho já estão disponíveis. I   Conferir estoque.","Erga fazenda e padaria. Atribua lavrador, moleiro e padeiro para repor o pão.","T   Negociar. K   Comprar terras e ler crônicas. E   Inspecionar de perto.","1 a 4   Velocidade. F2   Ocultar interface. F3   Diagnóstico. F5   Salvar. Esc   Pausar.","Famílias chegam à meia-noite com camas, pão e ânimo de pelo menos 60%."]
+			if screen=="credits": lines = ["KINGS MEDIEVAL     •     The Living Valley","Direção e concepção   •   Documento mestre Kings Medieval","Desenvolvimento assistido por Codex","Modelos, materiais, paisagem e brasão criados para o projeto.","Motor Godot 4.7.2   •   godotengine.org/license","Tipografia DejaVu Serif   •   Licença Bitstream Vera","Licenças completas acompanham a distribuição."]
 			for i in lines.size(): words(39,130+i*45,lines[i],16,PALE)
 
 func roster(s: Dictionary) -> void:

@@ -1,5 +1,15 @@
 # Histórico
 
+## 0.2.0 • The Living Valley • 14 de dezembro de 2026
+
+- Novo protagonista com capa bordada e seis aparências de moradores. Esqueletos, caminhada, corrida, salto e gestos de trabalho e transporte.
+- Aceleração e frenagem progressivas, plantio dos pés por cinemática inversa, apoio alternado, som dos passos sincronizado, inércia da capa, bolsa articulada e flexão de dedos. Pausas e curvas nos percursos dos animais.
+- Reformulação das construções com telhados de palha, madeira e argila, esquadrias, ferragens, floreiras, quintais, tendas, feira, ponte e moinho. Cinco variações de casa.
+- Solo com trilhas integradas, margem irregular, correnteza, plantas ribeirinhas, sombras de contato e céu com nuvens, estrelas e lua. Vegetação com vento, cores por estação e flores. Animais articulados e peixes.
+- Perfis gráficos, atalhos F2 e F3, botão para visitar a vila em funcionamento e guia de reprodução das capturas.
+- Redução de custo com terreno dividido em blocos, silhuetas de edifícios, detalhes por distância e configuração de sombras e MSAA por perfil.
+- Compatibilidade mantida com o formato 1 de gravação. Teste novo com uma partida criada pelo executável anterior.
+
 ## 0.1.0 • The First Settlement • 13 de dezembro de 2026
 
 - Primeiro projeto Godot 4 com câmera de exploração e vista estratégica, vale, rio, moinho, bosque, luz variável e áudio procedural.

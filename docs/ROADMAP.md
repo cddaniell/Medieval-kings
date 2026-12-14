@@ -10,7 +10,7 @@
 | 6. Mundo | Protótipo da segunda margem | Persistir setores independentes, ligar comércio e simulação regional agregada |
 | 7. Política | Pendente | Casas dinásticas, herdeiros, governantes autônomos e acordos rastreáveis |
 | 8. Disputas | Pendente | Custos administrativos e resolução estratégica, preservando a opção pacífica |
-| 9. Arte | Provisória | Pesquisa histórica documentada, animações esqueléticas, animais, biomas e variações sazonais |
+| 9. Arte | Primeira revisão 3D jogável | Documentar pesquisa histórica, refinar mãos e passos, criar gestos por ofício, diversificar biomas e ligar a pecuária ao mercado |
 | 10. Comercial | Pendente | Localização, revisão de licenças, assinatura, instalador, suporte e testes de atualização |
 
 ## Próxima iteração

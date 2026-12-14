@@ -1,66 +1,144 @@
 class_name Traveler
 extends Node3D
-
-var limbs: Array[Node3D] = []
-var body := Node3D.new()
+## Godot imported skin. Blend poses directly in skeleton local space.
+const FOUNDER := preload("res://assets/characters/founder.glb")
+const CAST := [
+	preload("res://assets/characters/leonor.glb"),preload("res://assets/characters/martim.glb"),
+	preload("res://assets/characters/ines.glb"),preload("res://assets/characters/tome.glb"),
+	preload("res://assets/characters/beatriz.glb"),preload("res://assets/characters/gil.glb")
+]
+var rig: Skeleton3D
+var joints := {}
 var pack: MeshInstance3D
-var phase := 0.0
-var blend := 0.0
-const FABRICS := [Color("385473"),Color("b16a38"),Color("62754f"),Color("8c4946"),Color("b9a677")]
+var skin: MeshInstance3D
+var fading: ShaderMaterial
+var task := "idle"
+var jumping := false
+const GAIT := preload("res://scenes/player/gait.gd")
+var gait := GAIT.new()
+var cape := 0.0
+var hem := 0.0
+var last_pose := Vector2.ZERO
+var interval := 0.0
+var avoidance := Vector2.ZERO
+var breath := 0.0
+var effort := 0.0
+var laden := 0.0
+var body: Node3D
+var founder := false
+static var bundle: ArrayMesh
+static var cloth: ShaderMaterial
 
 func _init(id := -1) -> void:
-	var hero := id<0
-	var tone := FABRICS[0 if hero else id%5] as Color
-	var skin := Color("ce9160").darkened((id+1)%4*0.075)
-	var g := Geometry.new()
+	founder = id<0
+	breath = id*1.86
+	gait.phase = fposmod(id*0.317+0.27,1.0) if id>=0 else 0.27
+	body = FOUNDER.instantiate() if founder else CAST[id%CAST.size()].instantiate()
+	if not founder: body.scale = Vector3.ONE*(0.971+0.039*sin(id*3.76))
 	add_child(body)
-	g.pole(Vector3.UP*1.21,0.235,0.279,0.51,tone,9)
-	g.pole(Vector3.UP*0.9,0.308,0.227,0.34,tone,9)
-	g.pole(Vector3.UP*1.05,0.255,0.254,0.1,Craft.BEAM,10)
-	g.box(Vector3(0,1.05,-0.25),Vector3(0.12,0.08,0.04),Craft.GOLD)
-	g.rock(Vector3.UP*1.63,Vector3(0.36,0.425,0.37),skin)
-	g.rock(Vector3(0,1.71,0.045),Vector3(0.396,0.358,0.389),Craft.BEAM)
-	g.box(Vector3(0,1.61,-0.176),Vector3(0.055,0.07,0.063),skin)
-	for side in [-1,1]:
-		g.box(Vector3(side*0.068,1.655,-0.158),Vector3(0.032,0.022,0.023),Craft.DARK)
-	if hero:
-		g.pole(Vector3.UP*1.45,0.376,0.204,0.186,Craft.WINE,10)
-		g.rock(Vector3(0,1.41,0.18),Vector3(0.49,0.42,0.354),Craft.WINE.darkened(0.2))
-		for j in range(-3,4):
-			var offset := 0.02*(j%2)
-			var rot := Basis(Vector3.RIGHT,-0.21)
-			g.box(Vector3(j*0.087,1.0,0.31+offset),Vector3(0.095,0.87,0.045),Craft.WINE.darkened(0.04*abs(j)),rot)
-			g.box(Vector3(j*0.087,0.604,0.398+offset),Vector3(0.095,0.036,0.05),Craft.GOLD,rot)
-		g.box(Vector3(0,1.04,0.341),Vector3(0.147,0.147,0.033),Craft.GOLD,Basis(Vector3.BACK,PI/4))
-		g.box(Vector3(-0.313,0.98,0),Vector3(0.165,0.22,0.23),Craft.LOG)
-	elif id%2==0:
-		g.pole(Vector3.UP*1.786,0.319,0.14,0.117,Craft.STRAW)
-		g.pole(Vector3.UP*1.869,0.159,0.116,0.12,Craft.STRAW)
-	else:
-		g.rock(Vector3(0,1.756,0.046),Vector3(0.435,0.313,0.45),Craft.LINEN)
-	g.spawn(body)
-	for side in [-1,1]:
-		var leg := Geometry.new()
-		leg.pole(Vector3.DOWN*0.29,0.081,0.109,0.58,Color("483832"))
-		leg.pole(Vector3.DOWN*0.642,0.082,0.103,0.34,Craft.BEAM)
-		leg.box(Vector3(0,-0.795,-0.047),Vector3(0.176,0.151,0.285),Craft.DARK)
-		limbs.append(leg.spawn(body,Vector3(side*0.125,0.87,0)))
-		var arm := Geometry.new()
-		arm.pole(Vector3.DOWN*0.21,0.076,0.119,0.5,tone)
-		arm.pole(Vector3.DOWN*0.53,0.061,0.08,0.16,Craft.LOG)
-		arm.rock(Vector3.DOWN*0.665,Vector3(0.146,0.2,0.151),skin)
-		limbs.append(arm.spawn(body,Vector3(side*0.282,1.407,0)))
-	var cargo := Geometry.new()
-	cargo.box(Vector3.ZERO,Vector3(0.48,0.46,0.32),Craft.LOG)
-	for h in [-0.17,0.17]: cargo.box(Vector3.UP*h,Vector3(0.49,0.06,0.34),Craft.BEAM)
-	pack = cargo.spawn(body,Vector3(0,1.2,0.32))
+	rig = body.find_children("*","Skeleton3D",true,false)[0]
+	for j in rig.get_bone_count(): joints[rig.get_bone_name(j)] = j
+	if not cloth:
+		cloth = ShaderMaterial.new()
+		cloth.shader = preload("res://shaders/materials/cloth.gdshader")
+		cloth.set_shader_parameter("weave",preload("res://assets/characters/weave.png"))
+	skin = rig.get_child(0)
+	skin.material_override = cloth
+	if not bundle:
+		var g := Geometry.new()
+		g.rock(Vector3.ZERO,Vector3(0.45,0.53,0.34),Color("c39862"))
+		g.pole(Vector3.UP*0.278,0.051,0.107,0.128,Color("c2a070"))
+		for signum in [-1,1]:
+			g.beam(Vector3(signum*0.137,-0.15,0.114),Vector3(signum*0.112,0.155,0.114),0.027,Craft.OAK)
+		bundle = g.mesh()
+	pack = MeshInstance3D.new()
+	pack.mesh = bundle
 	pack.visible = false
+	body.add_child(pack)
 
-func walk(direction: Vector2, dt: float, run := false) -> void:
-	var moving := direction.length_squared()>0.00001
-	if moving: rotation.y = lerp_angle(rotation.y,atan2(-direction.x,-direction.y),minf(1,dt*12))
-	blend = move_toward(blend,1.0 if moving else 0.0,dt*7)
-	phase += dt*(13.0 if run else 8.0)
-	body.position.y = absf(sin(phase))*0.062*blend
-	for i in 4:
-		limbs[i].rotation.x = sin(phase)*blend*(0.77 if run else 0.51)*(1 if i in [0,3] else -1)
+# Keep the simulation and walk phase active while somebody crosses the lens.
+# Share the opaque material outside this narrow band.
+func frame_visibility(eye: Vector3, focus: Vector3, follow: bool) -> void:
+	var delta := position-eye
+	var to_hero := focus-eye
+	var along := Vector2(to_hero.x,to_hero.z)
+	var flat := Vector2(delta.x,delta.z)
+	var opacity := 1.0
+	if delta.y> -2.52 and delta.y<0.41:
+		opacity = smoothstep(0.99,1.58,flat.length())
+		if follow and along.length_squared()>1.0:
+			var u := flat.dot(along)/along.length_squared()
+			if u>0 and u<1.0:
+				var offset := flat.distance_to(along*u)
+				opacity = minf(opacity,smoothstep(0.35,0.77,offset))
+	body.visible = opacity>0.015
+	if not body.visible: return
+	if opacity>=0.998:
+		skin.material_override = cloth
+	else:
+		if not fading: fading = cloth.duplicate() as ShaderMaterial
+		fading.set_shader_parameter("coverage",opacity)
+		skin.material_override = fading
+
+func pose(joint: String, x: float, y := 0.0, z := 0.0) -> void:
+	rig.set_bone_pose_rotation(joints[joint], Quaternion.from_euler(Vector3(x,y,z)))
+
+func reset_motion(yaw: float) -> void:
+	rotation.y = yaw
+	gait = GAIT.new()
+	cape = 0
+	hem = 0
+	jumping = false
+
+func walk(velocity: Vector2, dt: float, grounded := true) -> void:
+	var pace := velocity.length()
+	var yaw_error := 0.0
+	if pace>0.045:
+		yaw_error = angle_difference(rotation.y,atan2(-velocity.x,-velocity.y))
+		rotation.y += clampf(yaw_error*(1.0-exp(-dt*15.5)),-dt*10.3,dt*10.3)
+	gait.advance(pace/body.scale.x,dt,jumping,yaw_error)
+	var blend := 1.0-exp(-dt*7.5)
+	laden = lerpf(laden,float(pack.visible),blend)
+	effort = lerpf(effort,float(task in ["work","build"] and pace<0.12),blend)
+	breath += dt
+	var weight := gait.travel
+	var run := gait.running
+	var air := gait.in_air
+	var cycle := gait.phase*TAU
+	var twist := weight*cos(cycle-0.15)
+	var inhale := sin(breath*1.71)+0.23*sin(breath*3.24)
+	var still := 1.0-maxf(gait.coast,air)
+	var balance := (0.76*sin(breath*0.74)+0.24*sin(breath*1.33))*still
+	var exert := effort*(0.47-0.45*cos(breath*(4.26 if task=="build" else 2.91)))
+	var lean := weight*(0.061+0.164*run)+0.145*air+exert*0.31+0.11*laden
+	lean += gait.impact*0.156-0.105*gait.braking+0.022*(gait.coast-weight)
+	for i in 2: gait.foot(i,position,basis,body.scale.x,grounded)
+	var pelvis := gait.pelvis(balance,exert)
+	if dt>0:
+		pelvis.y = move_toward(body.position.y,pelvis.y,dt*(1.32 if gait.impact<0.1 else 2.6))
+	body.position = pelvis
+	var hips := Quaternion.from_euler(Vector3(0.0,0.084*twist+0.032*balance,0.025*weight*sin(cycle)-0.031*balance))
+	rig.set_bone_pose_rotation(joints.Hips,hips)
+	pose("Spine",-lean-0.011*inhale,-0.19*twist+0.05*exert+gait.turn*0.18,0.044*balance-0.032*weight*sin(cycle)+gait.turn*weight*0.14)
+	var look := sin(breath*0.91+1.4)*smoothstep(0.15,0.88,sin(breath*0.57))
+	pose("Head",lean*0.61+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
+	if founder:
+		cape = lerpf(cape,-0.092-0.15*weight-0.32*run-0.18*air+0.09*gait.braking,1.0-exp(-dt*8.0))
+		hem = lerpf(hem,cape*0.61-0.044-0.15*gait.coast,1.0-exp(-dt*5.0))
+		pose("Satchel",-0.05-0.16*maxf(0.0,-twist)-0.13*run-0.21*air+0.084*gait.braking,0.056*weight*sin(cycle-0.6),-0.053*twist)
+		pose("Mantle",cape+0.049*cos(cycle*2.0)*weight,gait.turn*0.27-twist*0.047,0.023*sin(breath*1.84))
+		pose("Hem",hem+0.047*sin(breath*2.6)+0.082*weight*cos(cycle*2.0-1.3),-twist*0.065,0.06*gait.turn)
+	pack.position = Vector3(0,1.11+0.014*inhale,-0.376-0.08*lean)
+	for i in 2:
+		gait.solve(rig,joints,hips,body.position,i)
+		var side := "L" if i==0 else "R"
+		var signum := 1.0 if i==0 else -1.0
+		var swing := -signum*cos(cycle-0.32)*weight
+		var free := (0.39+0.38*run)*swing-0.142-0.23*run+0.63*lean
+		free += 0.036*sin(1.9*breath+signum)*still+0.2*gait.braking+air*signum*0.54
+		var spread := 0.026+0.018*inhale+0.102*weight+air*0.51+gait.impact*0.24
+		pose("Arm"+side,lerpf(free,0.44,laden)+exert*(0.51+signum*0.24),-signum*(0.062+0.12*run),signum*spread)
+		var elbow := 0.23+0.27*weight+1.03*run+0.13*swing+0.38*air+0.49*exert
+		pose("Elbow"+side,lerpf(elbow,1.16,laden),-0.13*signum,-signum*(0.28*laden+0.063*weight))
+		pose("Hand"+side,-0.067+0.095*swing+0.045*inhale,signum*0.057,-signum*(0.041+0.092*run))
+		pose("Fingers"+side,0.0,0.0,-signum*(0.34+0.98*run+0.18*laden+0.051*inhale))

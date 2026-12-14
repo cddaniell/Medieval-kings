@@ -17,3 +17,7 @@ As crônicas registram obras, migrações, escassez, primeira exportação, expa
 ## Escala do catálogo
 
 Os 15 tipos iniciais têm custo e efeito definidos em Catalog, além do caminho. A meta de longo prazo é 100 projetos e variantes, distribuídos entre residências (14), agropecuária (18), transformação (21), comércio (10), administração (9), comunidade e religião (13) e infraestrutura territorial (15). Uma variante deve alterar ao menos uma decisão real, como capacidade, manutenção, produção ou disponibilidade de terreno.
+
+## Visita da versão The Living Valley
+
+O botão de demonstração cria uma segunda entrada na mesma campanha. O jogador encontra cinco moradias concluídas, 28 pessoas e seis postos ocupados. Pode comparar a produção do moinho e da padaria, vender excedentes e decidir como ampliar a aldeia. As regras de consumo, construção e vitória continuam as mesmas. F2 permite observar a rotina sem os painéis. A aparência das estações acompanha o calendário da partida.

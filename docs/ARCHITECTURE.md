@@ -1,4 +1,4 @@
-# Arquitetura da versão 0.1
+# Arquitetura da versão 0.2
 
 A cena principal instancia os módulos e recebe comandos. O estado autoritativo é o dicionário de Settlement. Nenhum Node, referência gráfica ou relógio da GPU é serializado. As posições persistentes usam Vector2 (X, Z). A projeção tridimensional consulta Land. A semente 1367 controla a decoração do vale.
 
@@ -15,9 +15,18 @@ A cena principal instancia os módulos e recebe comandos. O estado autoritativo 
 | Profile, Bindings | Preferências persistentes em ConfigFile e métricas |
 | Archive | Serialização binária versão 1 e recuperação local |
 
+## Apresentação na versão 0.2
+
+- `ground.gd` amostra Land, compartilha normais nas bordas dos blocos e cria uma máscara RG8 de 2.048². Os canais registram solo gasto nas entradas e caminhos construídos e a sombra da base. A máscara é reconstruída quando muda o número de obras. Uma futura edição de posição deve invalidá-la explicitamente. A ondulação da margem é visual.
+- `grove.gd` e `wildflowers.gd` fornecem as malhas dos setores. Uma troca de perfil ou de estação invalida os lotes. A localização das árvores permanece determinística. O carregamento dos lotes é síncrono.
+- `timber.gd` monta peças em coordenadas locais. `Craft.model` combina a construção em uma superfície. O estágio segue o progresso real. As pás, chaminés, luzes e animais usam nós e materiais próprios. O custo das sombras de contato é compartilhado em um MultiMesh limitado a 96 marcas.
+- `Traveler` aplica poses locais a Skeleton3D. `fauna.gd` percorre articulações da coleção GLB. A simulação de trabalho não depende de visibilidade nem das animações.
+- `showcase.gd` executa 14 ordens válidas e designa seis trabalhadores na mesma Settlement usada na campanha. O resultado passa pelo caminho comum de entrada no mundo. A vila não exige um save distribuído.
+- `tests/valley.gd` protege a compatibilidade com o arquivo de referência da versão 0.1.0, os vínculos da vila e o isolamento entre preferências e simulação.
+
 ## Evolução segura
 
-IDs de prédio e de pessoa correspondem à posição de inserção em arrays que só crescem. Não remover nem ordenar esses arrays. Antes de implementar demolição, migrar para índice de IDs independentes, reassentar ocupantes e cancelar ou devolver cargas. Cada trabalho mantém um vínculo bilateral exclusivo. Apenas a simulação altera o inventário. A câmera pode mudar sem remover o estado.
+IDs de prédio e de pessoa correspondem à posição de inserção em arrays que só crescem. Não remover nem ordenar esses arrays. Antes de implementar demolição, migrar para índice de IDs independentes, reassentar ocupantes e cancelar ou devolver cargas. Cada trabalho mantém um vínculo bilateral exclusivo. Apenas a simulação altera o inventário. A câmera pode mudar sem remover o estado. O documento MOVEMENT.md detalha o ciclo de locomoção e seus testes.
 
 O acumulador avança em passos de 0,2 s com limite de 0,5 s de tempo real por quadro antes da multiplicação de velocidade. Quadros muito lentos atrasam o calendário. O mundo fica pausado nos diálogos de gestão. A grade é reconstruída ao carregar. O caminho e o índice corrente acompanham cada pessoa.
 

@@ -12,24 +12,47 @@
 
 Uma atualização completa tem 33,33 ms a 30 FPS e 16,67 ms a 60 FPS. Almejar menos de 4 GB residentes no econômico e instalação abaixo de 5 GB. Medir RAM do processo, CPU, GPU, tempo de quadro mediano e percentis 95 e 99. F3 informa memória estática do motor, que exclui parte do processo e a VRAM. CPU mostra tempo de processo do Godot. GPU é exibida somente quando o driver disponibiliza medição.
 
-## Amostra de simulação • 0.1.0
+## Amostra de simulação • 0.2.0
 
 Godot 4.7.2 oficial em Linux, máquina virtual AMD EPYC 9V74 com quota de duas CPUs. Uma execução de tests/logic.gd. Média aritmética de 50 chamadas Settlement.tick de 0,2 segundo por cenário. Instrumentação de relógio monotônico em microssegundos. Um vale novo por tamanho. Personagens sem emprego, em rotas locais. Sem renderização, gravação, criação do mundo ou atualização diária no intervalo medido.
 
 | Registros | µs por passo |
 |---:|---:|
-| 10 | 17,26 |
-| 50 | 66,46 |
-| 100 | 146,12 |
-| 500 | 605,58 |
-| 1.000 | 1.231,74 |
-| 5.000 | 6.181,50 |
-| 10.000 | 13.095,78 |
+| 10 | 17,18 |
+| 50 | 66,56 |
+| 100 | 127,12 |
+| 500 | 597,54 |
+| 1.000 | 1.240,12 |
+| 5.000 | 6.505,36 |
+| 10.000 | 13.060,02 |
 
-Com 10 mil pessoas e 10×, 50 passos por segundo exigiriam aproximadamente 655 ms de CPU por segundo **para esta carga isolada**. O custo cresce aproximadamente com a população. Não é evidência de que uma cidade de 10 mil seja jogável. O teste de 50 moradores com cadeias completas é separado. Ver TEST_RUN.txt.
+Com 10 mil pessoas e 10×, 50 passos por segundo exigiriam aproximadamente 653 ms de CPU por segundo **para esta carga isolada**. O custo cresce aproximadamente com a população. Não é evidência de que uma cidade de 10 mil seja jogável. O teste de 50 moradores com cadeias completas é separado. Ver TEST_RUN.txt.
+
+## Renderização observada • 0.2.0
+
+Em 14 de dezembro de 2026, o Godot 4.7.2 executou `tests/capture.gd` no Linux, com Mesa 25.0.7, llvmpipe, LLVM 19.1.7 e tela virtual. Sem GPU física. Cada amostra contém sete intervalos consecutivos entre sinais de fim de desenho após a captura da vista inicial sem interface. Mesma saída de 1.280 × 720 e dez moradores. A resolução interna do mundo é reduzida no Econômico. Custo de leitura da imagem não incluído. A tela virtual não suportou alterar a sincronização vertical.
+
+| Perfil | Mediana por quadro | Chamadas na captura | Primitivas na captura | Memória estática após a amostra |
+|---|---:|---:|---:|---:|
+| Médio | 326,894 ms | 518 | 850.570 | 129,6 MiB |
+| Econômico | 122,822 ms | 199 | 297.286 | 130,3 MiB |
+
+A renderização por software está abaixo das metas de fluidez. Esta amostra curta ajuda a localizar custos. Nenhum perfil foi validado em hardware de referência. As medições de memória são cumulativas na mesma sessão e incluem caches e recursos previamente carregados. Não são medidas do conjunto residente. Para comparar hardware, gravar séries de quadros mais longas com a mesma câmera e população.
+
+Em diagnóstico intermediário com a mesma vista, antes da divisão da malha de terreno e da revisão das sombras, a mediana com sombras a 68 m foi de 2.115,997 ms com MSAA 2× e 407,562 ms sem MSAA. A forte diferença ocorreu em llvmpipe. Por isso o perfil Médio começa com MSAA desligado. A opção é independente e pode ser reativada.
 
 ## Escolha do renderizador
 
-Compatibility é o ponto de partida pela cobertura de OpenGL em PCs modestos. Mobile exige suporte aos drivers modernos e será comparado no perfil intermediário. Forward+ só faz sentido se efeitos adicionais justificarem o custo. Não foram executados comparativos entre os três. A captura gráfica desta entrega usou Mesa llvmpipe por software.
+Compatibility é o ponto de partida pela cobertura de OpenGL em PCs modestos. Mobile e Forward+ exigem comparação em drivers modernos. Os três renderizadores ainda não foram comparados diretamente.
 
-A vegetação usa MultiMesh por setor e variante, troca de detalhe de árvores por distância e descarte dos setores afastados. Materiais simples usam cores nos vértices. Sombras têm quatro níveis. A animação individual é reduzida entre 40 e 120 m, para além de 120 m só se atualiza a posição e acima de 300 m a representação é ocultada. O diagnóstico conta modelos ativos, não testa a visibilidade exata de cada pixel. A matriz de navegação permanece residente. Não há ainda orçamento de tempo de fila, streaming de terreno, LOD de casas, resolução dinâmica, lightmaps ou simulação regional agregada. Antes de migrar código para C++, perfilar o custo do A*, montagem de setores e desenhos com o jogo exportado.
+| Perfil | Escala 3D solicitada | Sombras | MSAA | Grama |
+|---|---:|---:|---:|---|
+| Econômico | 75% | desligadas | desligado | desligada |
+| Baixo | 90% | 32 m | desligado | esparsa |
+| Médio | 100% | 68 m | desligado | intermediária |
+| Alto | 100% | 90 m | 2× | completa |
+| Ultra | 100% | 120 m | 2× | completa |
+
+O terreno se divide em blocos para descarte fora do campo de visão. As árvores trocam de malha por distância. Casas e oficinas têm silhuetas simplificadas. Os modelos GLB solicitam geração de níveis de detalhe na importação. A vegetação usa MultiMesh por setor e variante. Entre 40 e 120 m o esqueleto de cada morador é atualizado a cada quatro quadros. Acima de 120 m só a posição é atualizada e a representação é ocultada a 300 m. A simulação econômica continua ativa.
+
+Ainda faltam fila com orçamento de tempo, carregamento assíncrono, ocultação por oclusão medida, ajuste dinâmico de resolução, iluminação pré-calculada, redução de animação orientada por visibilidade, cobertura de LOD para todas as estruturas e simulação regional agregada. A malha do terreno e a grade de navegação permanecem residentes. Perfilar o A*, a montagem de setores e o uso real da GPU antes de avaliar C++.

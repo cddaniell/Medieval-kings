@@ -11,163 +11,103 @@ var trunks := {}
 var structures := {}
 var wheels := []
 var lamps: Array[OmniLight3D] = []
-var clouds: MeshInstance3D
 var light := DirectionalLight3D.new()
 var env := Environment.new()
 var grass := true
 var previous := Vector2i(999,999)
-var water: MeshInstance3D
+var contacts := preload("res://scenes/world/contact.gd").new()
+var ground := preload("res://scenes/world/ground.gd").new()
+var embers := preload("res://scenes/world/embers.gd").new()
+var fauna := preload("res://scenes/world/fauna.gd").new()
 const CELL := 50
 const LEAVES := [Color("5b773b"),Color("8b9a42"),Color("3d632f"),Color("b2ae48")]
 
 func _ready() -> void:
 	rng.seed = 1367
 	lighting()
-	terrain()
-	surroundings()
+	add_child(ground)
+	add_child(contacts)
+	add_child(fauna)
+	add_child(embers)
 	vegetation()
 	decorate()
 	stream(Vector2.ZERO)
 
+var atmosphere := ShaderMaterial.new()
+var tier := 2
+var season := 0
+var day_factor := 1.0
 func lighting() -> void:
 	add_child(light)
-	light.light_color = Color("ffebc0")
 	light.shadow_enabled = true
 	light.directional_shadow_max_distance = 68
 	light.directional_shadow_blend_splits = true
-	light.shadow_normal_bias = 1.0
+	light.shadow_normal_bias = 0.82
+	light.shadow_bias = 0.045
 	var environment := WorldEnvironment.new()
 	environment.environment = env
 	add_child(environment)
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
-	var sky := ProceduralSkyMaterial.new()
-	sky.sky_top_color = Color("3974ad")
-	sky.sky_horizon_color = Color("ffeed2")
-	sky.sky_curve = 0.16
-	sky.ground_horizon_color = sky.sky_horizon_color
-	env.sky.sky_material = sky
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	atmosphere.shader = preload("res://shaders/atmosphere/horizon.gdshader")
+	atmosphere.set_shader_parameter("noise_map",preload("res://assets/environment/clouds.png"))
+	env.sky.sky_material = atmosphere
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("cbd9f7")
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
-	env.fog_density = 0.0032
-	env.fog_sky_affect = 0.25
-	env.fog_light_color = Color("dfebdc")
+	env.fog_sky_affect = 0.04
+	env.fog_sun_scatter = 0.1
 	sun(9)
 
 func sun(hour: float) -> void:
 	var phase := (hour-6)*PI/12
-	var intensity := smoothstep(-0.22,0.35,sin(phase))
-	light.rotation = Vector3(-maxf(0.1,sin(phase)*1.0),-1.0+phase*0.62,0)
+	var height := sin(phase)
+	var intensity := smoothstep(-0.20,0.31,height)
+	day_factor = intensity
+	var twilight := 1.0-smoothstep(0.04,0.59,absf(height))
+	light.rotation = Vector3(-maxf(0.09,height*0.97),-1.29+phase*0.75,0)
 	for lamp in lamps:
-		lamp.visible = intensity<0.74
-		lamp.light_energy = 2.2*(1-intensity)
-	light.light_energy = 0.64*intensity
-	light.light_color = Color("ff9760").lerp(Color("fff1d7"),smoothstep(0,0.8,sin(phase)))
-	env.ambient_light_energy = lerpf(0.24,0.47,intensity)
-	env.background_energy_multiplier = lerpf(0.06,0.85,intensity)
-	env.fog_light_energy = lerpf(0.14,0.76,intensity)
+		lamp.visible = intensity<0.84
+		lamp.light_energy = 2.85*(1-intensity)
+	light.light_energy = 0.77*intensity
+	light.light_color = Color("ff884d").lerp(Color("ffe8bc"),smoothstep(0.03,0.82,height))
+	env.ambient_light_color = Color("9cb1ed").lerp(Color("d5e1fe"),intensity)
+	env.ambient_light_energy = lerpf(0.25,0.43,intensity)
+	env.fog_density = lerpf(0.0033,0.007,twilight)
+	env.fog_light_color = Color("5069a5").lerp(Color("d6e1e2").lerp(Color("ffbc89"),twilight),intensity)
+	env.fog_light_energy = lerpf(0.35,0.85,intensity)
+	atmosphere.set_shader_parameter("sunlight",intensity)
+	atmosphere.set_shader_parameter("dusk",twilight)
+	atmosphere.set_shader_parameter("sun_dir",light.basis.z)
+	if Craft.pigments: Craft.pigments.set_shader_parameter("darkness",1.0-intensity)
 
-func terrain() -> void:
-	var g := Geometry.new()
-	var xs := []
-	for i in range(-500,501):
-		if i%5==0 or i in [30,32,33,34,35,41,42,43,44,46] or abs(i)<55: xs.append(i)
-	var zs := []
-	for i in range(-500,501):
-		if i%5==0 or abs(i)<55: zs.append(i)
-	for i in xs.size()-1:
-		for j in zs.size()-1:
-			var p := Vector2(xs[i],zs[j])
-			var green := Color("94a64f").lerp(Color("708343"),0.45+0.25*sin(p.x*0.25)+0.24*cos(p.y*0.34))
-			if absf(p.x-38)<6: green = Color("af9a67")
-			if Land.field(p): green = Color("c49947")
-			var c := green.darkened(rng.randf()*0.055)
-			g.quad(Land.at(p),Land.at(Vector2(xs[i],zs[j+1])),Land.at(Vector2(xs[i+1],zs[j+1])),Land.at(Vector2(xs[i+1],zs[j])),c)
-	g.spawn(self).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var river := Geometry.new()
-	for z in range(-500,500,2):
-		river.quad(Vector3(32,-0.71,z),Vector3(32,-0.71,z+2),Vector3(44,-0.71,z+2),Vector3(44,-0.71,z),Color("408e95").lightened(rng.randf()*0.08))
-		for k in 3:
-			river.box(Vector3(rng.randf_range(33,43),-0.68,z+rng.randf()),Vector3(rng.randf_range(0.15,1.6),0.008,0.045),Color("acdcd5"))
-	water = river.spawn(self)
-	var roads := Geometry.new()
-	for i in range(-100,100):
-		var a := Vector2(Land.path_x(i),i)
-		var b := Vector2(Land.path_x(i+1),i+1)
-		strip(roads,a,b,Vector2.RIGHT,1.94)
-		if i>=-6 and (i<30 or i>=46): strip(roads,Vector2(i,-14),Vector2(i+1,-14),Vector2.UP,1.49)
-	roads.spawn(self).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-func strip(g: Geometry, a: Vector2,b: Vector2,dir: Vector2,w: float) -> void:
-	var col := Color("b89567").darkened(0.03*rng.randf())
-	var offset := Vector3.UP*0.047
-	g.quad(Land.at(a-dir*w)+offset,Land.at(b-dir*w)+offset,Land.at(b+dir*w)+offset,Land.at(a+dir*w)+offset,col)
-	for side in [-1,1]:
-		var track: Vector2 = dir*side*0.81
-		g.quad(Land.at(a+track)+offset*1.2,Land.at(b+track)+offset*1.2,Land.at(b+track+dir*0.16)+offset*1.2,Land.at(a+track+dir*0.16)+offset*1.2,col.darkened(0.09))
-		for k in 5:
-			var p: Vector2 = a.lerp(b,rng.randf())+dir*side*(w+rng.randf_range(-0.55,0.35))
-			g.pole(Land.at(p)+offset,0.08+rng.randf()*0.24,0.22,0.026,col,5)
-
-func surroundings() -> void:
-	var mountains := Geometry.new()
-	var mist := Geometry.new()
-	for i in 88:
-		var a := TAU*i/88
-		var p := Vector3(cos(a),0,sin(a))
-		var h := rng.randf_range(70,188)
-		mountains.pole(p*655,170,0,2*h,Color("647886"),8)
-		mountains.pole(p*655+Vector3.UP*h*0.8,49,0,h*0.49,Color("e9ebde"),8)
-		if i%3==0: continue
-		var center := p*rng.randf_range(170,420)+Vector3.UP*rng.randf_range(32,94)
-		for j in 4:
-			mist.rock(center+Vector3(j*11,0,j*4),Vector3(48,rng.randf_range(7,19),22),Color("fff9ed"))
-	mountains.spawn(self).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	clouds = mist.spawn(self)
-	clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-func tree(i: int) -> ArrayMesh:
-	var g := Geometry.new()
-	g.pole(Vector3(0,1.84,0),0.35,0.14,4.5,Color("60442f"),7)
-	if i==4:
-		for j in 4: g.pole(Vector3.UP*(3.4+j*1.46),2.22-j*0.36,0,4.6,Color("2d523d").lightened(0.04*j),8)
-	else:
-		for j in 7:
-			var p := Vector3(cos(j*2.4)*1.45,4.2+j*0.39,sin(j*2.4)*1.45)
-			g.beam(Vector3.UP*2.24,p,0.22,Color("694832"))
-			g.rock(p,Vector3(3.94,3.2,3.8),LEAVES[i].lightened(0.018*j),j)
-	return g.mesh()
-
+var grove := preload("res://scenes/world/grove.gd").new()
 func vegetation() -> void:
-	for i in 5:
-		flora.append(tree(i))
-		var shape := Geometry.new()
-		shape.pole(Vector3.UP*2,0.35,0.15,4,Color("60442f"),5)
-		if i==4: shape.pole(Vector3.UP*5,2.44,0,8,Color("335740"),6)
-		else: shape.rock(Vector3.UP*5,Vector3(6,6,6),LEAVES[i])
-		distant.append(shape.mesh())
-	var blades := Geometry.new()
-	for j in 11:
-		var p := Vector3(rng.randf(),0,rng.randf())
-		blades.tri(p,p+Vector3(0.09,0,0.04),p+Vector3(0.14,0.12+rng.randf()*0.24,-0.05),Color("adb842").darkened(rng.randf()*0.25))
-	flora.append(blades.mesh())
-	var wheat := Geometry.new()
-	for j in 9:
-		var p := Vector3(j%3*0.32,0,rng.randf())
-		wheat.tri(p,p+Vector3(0.13,0,0.1),p+Vector3(0.2,1.1+rng.randf()*0.36,0.1),Color("ffcb54"))
-	flora.append(wheat.mesh())
-	for i in 16000:
+	var atlas := grove.create()
+	flora = atlas.flora
+	distant = atlas.distant
+	for i in 10600:
 		var p := Vector2(rng.randf_range(-498,498),rng.randf_range(-498,498))
 		if absf(p.x-38)<9 or Land.road(p) or Land.field(p) or p.length()<34: continue
 		if sin(p.x*0.07)+cos(p.y*0.075)<0.25 and rng.randf()>0.13: continue
-		plant(p,4 if rng.randf()<0.66 else rng.randi_range(0,3),rng.randf_range(0.76,1.62))
-	for v in [Vector2(-10,2),Vector2(12,3),Vector2(13,-10),Vector2(-12,-10),Vector2(-20,17),Vector2(-11,24),Vector2(17,22),Vector2(3,-24),Vector2(9,-29),Vector2(-16,-30)]:
-		plant(v,rng.randi_range(0,3),1.25)
-	for i in 6800:
-		var p := Vector2(rng.randf_range(-52,52),rng.randf_range(-52,52))
+		plant(p,4 if rng.randf()<0.66 else rng.randi_range(0,3),rng.randf_range(0.86,1.23))
+	for pair in [[-8,10,0],[-10,0,2],[12,3,0],[13,-10,2],[-12,-10,1],[-20,17,2],[-11,24,0],[17,22,2],[5,-28,1],[9,-29,2],[-16,-30,0],[-4,-41,4],[29,8,3],[46,-18,3],[29,-24,3],[-5,15,0]]:
+		plant(Vector2(pair[0],pair[1]),pair[2],rng.randf_range(0.98,1.15))
+	for i in 11600:
+		var p := Vector2(rng.randf_range(-73,73),rng.randf_range(-73,73))
 		if Land.road(p) or Land.field(p) or Land.water(p): continue
 		plant(p,5,rng.randf_range(0.65,1.3))
+	for i in 4:
+		flora.append(preload("res://scenes/world/wildflowers.gd").bouquet([Color("fff2cf"),Color("eb4928"),Color("ffbe35"),Color("957bc3")][i],i))
+	for i in 810:
+		var p := Vector2(rng.randf_range(-33,32),rng.randf_range(-36,39))
+		if not Land.road(p) and not Land.field(p): plant(p,7+i%4,rng.randf_range(0.6,1.08))
+	for i in 230:
+		var z := rng.randf_range(-12.0,22.0)
+		var p := Vector2(Land.path_x(z)+(1 if i%2 else -1)*rng.randf_range(2.12,3.6),z)
+		plant(p,5,rng.randf_range(0.78,1.38))
+		if i%3==1: plant(p,7+i%4,rng.randf_range(0.7,1.06))
 	for x in range(-34,-13):
 		for z in range(-23,-4): plant(Vector2(x,z),6,1.0)
 
@@ -196,9 +136,11 @@ func stream(center: Vector2) -> void:
 		add_child(batch)
 		for id in chunks[key]:
 			if id==5 and not grass: continue
+			if id>6 and (tier==0 or season==3): continue
 			var points: Array = []
 			for transform3d: Transform3D in chunks[key][id]:
 				var spot := Vector2(transform3d.origin.x,transform3d.origin.z)
+				if id==5 and tier<3 and sin(spot.x*16+spot.y)>(tier-1)*0.38: continue
 				if not cleared(spot,key): points.append(transform3d)
 			if points.is_empty(): continue
 			var mm := MultiMesh.new()
@@ -208,10 +150,12 @@ func stream(center: Vector2) -> void:
 			for j in points.size(): mm.set_instance_transform(j,points[j])
 			var node := MultiMeshInstance3D.new()
 			node.multimesh = mm
-			if id>=5: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if id>=5:
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				node.visibility_range_end = 200.0 if id==6 else 90.0
 			batch.add_child(node)
 			if id<5:
-				node.visibility_range_end = 103
+				node.visibility_range_end = 68+tier*16
 				var far_node := MultiMeshInstance3D.new()
 				var far_batch := MultiMesh.new()
 				far_batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -220,7 +164,7 @@ func stream(center: Vector2) -> void:
 				for j in points.size(): far_batch.set_instance_transform(j,points[j])
 				far_node.multimesh = far_batch
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				far_node.visibility_range_begin = 103
+				far_node.visibility_range_begin = 68+tier*16
 				batch.add_child(far_node)
 
 func cleared(p: Vector2,key: Vector2i) -> bool:
@@ -256,16 +200,8 @@ func decorate() -> void:
 		var p := Land.at(Vector2(i,-4))
 		g.beam(p-Vector3.UP*0.21,p+Vector3.UP*rng.randf_range(1.06,1.29),0.14,Craft.BEAM)
 		for h in [0.38,0.86]: g.beam(p+Vector3.UP*h,Land.at(Vector2(i+2,-4))+Vector3.UP*h,0.11,Craft.LOG)
-	for i in 600:
-		var p := Vector2(rng.randf_range(-23,23),rng.randf_range(-30,28))
-		if Land.road(p) or Land.field(p): continue
-		var col := [Color("fffbd2"),Color("ea613b"),Color("ffcb33"),Color("b895d2")][i%4] as Color
-		for k in 3:
-			var a := Land.at(p)+Vector3(rng.randf()*0.5,0,rng.randf()*0.5)
-			g.beam(a,a+Vector3.UP*0.27,0.024,Color("56772f"))
-			g.pole(a+Vector3.UP*0.28,0.04,0.085,0.074,col,5)
-	g.banner(Land.at(Vector2(-1.55,3)),Craft.WINE)
-	for p in [Vector2(3.2,-4),Vector2(-1,8),Vector2(3.5,13),Vector2(-3,-13)]:
+	g.banner(Land.at(Vector2(-5.4,2.8)),Craft.WINE)
+	for p in [Vector2(3.2,-4),Vector2(-4.15,10.07),Vector2(4.15,12.9),Vector2(-3,-13)]:
 		var origin := Land.at(p)
 		var shade: Vector3 = origin+Vector3(-0.52*signf(p.x),2.31,0)
 		g.beam(origin-Vector3.UP*0.1,origin+Vector3.UP*3,0.13,Craft.OAK)
@@ -289,6 +225,8 @@ func decorate() -> void:
 	g.spawn(self)
 
 func sync(buildings: Array) -> void:
+	fauna.buildings = buildings
+	if buildings.size()!=structures.size(): ground.set_buildings(buildings)
 	for b in buildings:
 		var stage := 2 if b.progress>=1 else (1 if b.progress>=0.42 else 0)
 		if not structures.has(b.id): clear_site(b)
@@ -303,14 +241,40 @@ func sync(buildings: Array) -> void:
 		node.position = Land.at(b.pos)
 		node.rotation.y = b.yaw
 		if b.kind=="bridge": node.position.y = 0
+		if b.kind=="road": node.visible = false
+		if stage==2 and b.kind in ["house","hall","store","wood","saw","barn","oven","farm","inn"]:
+			embers.connect_hearth(node,b)
+			var proxy := MeshInstance3D.new()
+			var batch := Craft.new()
+			Craft.TIMBER_HOUSE.new(batch,b.kind,b.id).silhouette()
+			proxy.mesh = batch.mesh()
+			node.add_child(proxy)
+			node.visibility_range_end = 44.0+tier*12
+			proxy.visibility_range_begin = node.visibility_range_end
+			node.set_meta("proxy",proxy)
 		if b.kind=="mill" and stage==2:
 			var wheel := MeshInstance3D.new()
 			wheel.mesh = Craft.new().sails()
 			node.add_child(wheel)
-			wheel.position = Vector3(0,6.24,2.45)
+			wheel.position = Vector3(0,6.24,2.79)
+			wheel.rotation.z = 0.49
+			wheel.set_meta("mill",b)
+			wheel.set_meta("rpm",0.058)
 			wheels.append(wheel)
 
+func refresh() -> void:
+	for batch in active.values(): batch.queue_free()
+	active.clear()
+	previous = Vector2i(999,999)
+	for node in structures.values():
+		if node.has_meta("proxy"):
+			node.visibility_range_end = 44.0+tier*12
+			node.get_meta("proxy").visibility_range_begin = node.visibility_range_end
+
 func animate(dt: float) -> void:
-	for wheel in wheels: wheel.rotation.z += dt*0.24
-	clouds.position.x = 12*sin(Time.get_ticks_msec()*0.00006)
-	water.position.z = sin(Time.get_ticks_msec()*0.001)*0.22
+	embers.update(dt,tier,day_factor)
+	for wheel in wheels:
+		var target := 0.29 if wheel.get_meta("mill").worker>=0 else 0.058
+		var rate := lerpf(wheel.get_meta("rpm"),target,1.0-exp(-dt*0.79))
+		wheel.set_meta("rpm",rate)
+		wheel.rotation.z += dt*rate*(1.0+0.083*sin(embers.phase*0.67))

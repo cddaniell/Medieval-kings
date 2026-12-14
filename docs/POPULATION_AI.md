@@ -12,3 +12,7 @@ Um registro conserva ID, nome, moradia, posição, trabalho, tarefa, estado leg�
 ## Limitações conhecidas
 
 Movimento em células com interpolação visual. Sem evitação mútua, filas espaciais ou obstáculos de árvores para moradores. Atravessamentos entre pessoas são possíveis. A malha visual pode sumir acima de 300 m sem cancelar ordens. As decisões continuam individuais em todo o vale. A campanha limita imigração a 50. Antes de elevar o teto, escalonar buscas de rota, reduzir trabalho de pessoas paradas e medir piores quadros. O teste de dez mil registros só exercita o custo lógico.
+
+## Representação visual em 0.2
+
+As pessoas mantêm o identificador e alternam entre seis modelos importados conforme o resto da divisão desse identificador por seis. Um modelo pode aparecer em várias famílias. Os nomes continuam independentes da aparência. A posição lógica avança em passos e a apresentação interpola o movimento. O saco de carga acompanha a existência de material em trânsito. A pose de trabalho é compartilhada e ainda falta contato preciso com os objetos. A fauna percorre pequenos circuitos locais, sem alterar saldos ou ocupar vagas.

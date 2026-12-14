@@ -60,6 +60,7 @@ func sync() -> void:
 		crowd.append(c)
 		add_child(c)
 		c.position = Land.at(sim.s.people[crowd.size()-1].pos)
+		c.last_pose = sim.s.people[crowd.size()-1].pos
 
 func start(data: Dictionary = {}) -> void:
 	for model in valley.structures.values(): model.queue_free()
@@ -68,6 +69,7 @@ func start(data: Dictionary = {}) -> void:
 	for sector in valley.active.values(): sector.queue_free()
 	valley.active.clear()
 	valley.wheels.clear()
+	valley.embers.hearths.clear()
 	for c in crowd: c.queue_free()
 	crowd.clear()
 	sim = Settlement.new(data)
@@ -78,6 +80,8 @@ func start(data: Dictionary = {}) -> void:
 	ui.speed = 1
 	camera.overhead = false
 	camera.jump = 0
+	camera.velocity = Vector2.ZERO
+	hero.reset_motion(sim.s.yaw)
 	camera.vy = 0
 	camera.move(sim,hero,0,false)
 	camera.follow(sim,hero,0,true)
@@ -88,6 +92,7 @@ func start(data: Dictionary = {}) -> void:
 
 func change(page: String) -> void:
 	ui.screen = page
+	ui.hide_interface = false
 	ui.page = 0
 	ui.job_page = 0
 	dragging = false
@@ -157,6 +162,10 @@ func act(action: String) -> void:
 	var result := ""
 	match action.get_slice("/",0):
 		"new": start()
+		"demo":
+			var demo := preload("res://systems/simulation/showcase.gd").village()
+			if demo.is_empty(): ui.toast("A vila não pôde ser preparada.")
+			else: start(demo)
 		"continue": restore(Archive.latest())
 		"restore": restore(value)
 		"save": save("manual")
@@ -228,6 +237,7 @@ func _input(event: InputEvent) -> void:
 			elif camera.overhead: act("view")
 			return
 		if not ui.playing: return
+		if key==KEY_F2 and ui.screen=="": ui.hide_interface = not ui.hide_interface
 		if key==KEY_F5: save("rapido")
 		if key==KEY_F3:
 			profile.shown = not profile.shown
@@ -261,21 +271,53 @@ func _input(event: InputEvent) -> void:
 		sim.s.yaw -= event.relative.x*0.004
 		if not camera.overhead: camera.pitch = clampf(camera.pitch+event.relative.y*0.003,-0.14,1.08)
 
+# Small visual yield to the founder. The simulation owns destinations and goods.
+func clearance(c: Dictionary, dt: float, model: Traveler) -> Vector2:
+	var desired := Vector2.ZERO
+	if not camera.overhead and hero.visible:
+		var right := Vector2(camera.basis.x.x,camera.basis.x.z).normalized()
+		var delta: Vector2 = c.pos-sim.s.player
+		var lateral := delta.dot(right)
+		var depth := delta.dot(right.orthogonal())
+		if absf(lateral)<1.18 and depth>-2.83 and depth<camera.distance+1.5:
+			var side := signf(lateral) if absf(lateral)>0.12 else (1.0 if c.id%2 else -1.0)
+			if model.avoidance.length_squared()>0.04: side = signf(model.avoidance.dot(right))
+			var yield_factor := smoothstep(-2.83,-0.49,depth)*(1-smoothstep(camera.distance-0.32,camera.distance+1.5,depth))
+			desired = right*(side*1.05-lateral)*yield_factor
+			if sim.routes.blocked(c.pos+desired): desired = Vector2.ZERO
+	model.avoidance = model.avoidance.lerp(desired,1.0-exp(-dt*9.0))
+	return c.pos+model.avoidance
+
 func villagers(dt: float) -> int:
 	var visible_count := 0
 	for c in sim.s.people:
 		var model := crowd[c.id]
-		var goal := Land.floor_at(c.pos,sim.routes.bridges)
+		var spot := clearance(c,dt,model)
+		var goal := Land.floor_at(spot,sim.routes.bridges)
 		var dist := camera.position.distance_to(goal)
+		var returning := not model.visible
 		model.visible = dist<300
 		if not model.visible: continue
 		visible_count += 1
-		var diff := goal-model.position
-		model.position = model.position.lerp(goal,minf(1,dt*8))
+		if returning or model.position.distance_squared_to(goal)>64:
+			model.position = goal
+			model.last_pose = spot
+			model.interval = 0
+		# A soft approach to the next waypoint filters the five logical updates/s.
+		var limit := clampf(3.0*ui.speed,3.0,14.0)
+		var rate := minf(limit,model.position.distance_to(goal)*5.8)
+		model.position = model.position.move_toward(goal,rate*dt)
+		model.frame_visibility(camera.position,hero.position,not camera.overhead and hero.visible)
 		if dist<120:
+			model.task = c.task
 			model.pack.visible = not c.cargo.is_empty()
+			model.interval += dt
 			if dist<40 or (Engine.get_process_frames()+c.id)%4==0:
-				model.walk(Vector2(diff.x,diff.z),dt if dist<40 else dt*4)
+				var here := Vector2(model.position.x,model.position.z)
+				var velocity := (here-model.last_pose)/maxf(0.0001,model.interval)
+				model.walk(velocity.limit_length(5.1),model.interval,not Land.deck(here,sim.routes.bridges))
+				model.interval = 0.0
+				model.last_pose = here
 	return visible_count
 
 func _notification(what: int) -> void:
@@ -294,6 +336,12 @@ func _process(delta: float) -> void:
 	var dt := minf(0.1,delta)
 	clock += dt
 	valley.animate(dt)
+	valley.fauna.animate(dt,camera.focus if ui.playing else Vector2.ZERO)
+	if sim.s.season!=valley.season:
+		valley.season = sim.s.season
+		valley.ground.season(sim.s.season)
+		valley.grove.season(sim.s.season)
+		valley.refresh()
 	if ui.screen=="title":
 		camera.title(clock)
 		valley.stream(Vector2.ZERO)
@@ -304,8 +352,12 @@ func _process(delta: float) -> void:
 			var p := Vector2(sin(t*0.6)*1.24,cos(t)*10+1)
 			p.x += Land.path_x(p.y)
 			model.visible = c.id<7
+			model.task = "idle"
+			model.pack.visible = false
 			model.position = Land.at(p)
-			model.walk(Vector2(0,-sin(t)),dt)
+			model.frame_visibility(camera.position,Vector3.ZERO,false)
+			model.walk(Vector2(0.24*cos(t*0.6)-0.98*sin(t)*cos(p.y*0.17),-3.4*sin(t)),dt)
+		valley.contacts.update(hero,crowd,valley.fauna.flock,camera.position)
 		return
 	if not ui.screen in ["","build","inspect"]: return
 	sim.s.played += dt
@@ -321,9 +373,8 @@ func _process(delta: float) -> void:
 			accumulator -= 0.2
 		valley.sync(sim.s.buildings)
 		valley.sun(sim.s.hour)
-	var last: Vector2 = sim.s.player
 	camera.move(sim,hero,dt,true)
-	if camera.jump==0: sound.update(last.distance_to(sim.s.player),sim.routes.on_road(sim.s.player),sim.s.hour)
+	sound.update(hero.gait.strike,hero.gait.running,sim.routes.on_road(sim.s.player),sim.s.hour)
 	camera.follow(sim,hero,dt)
 	valley.stream(camera.focus)
 	if ui.screen=="build":
@@ -342,4 +393,5 @@ func _process(delta: float) -> void:
 			nearest = d
 			ui.hint = "E    Inspecionar   •   "+Catalog.ITEMS[b.kind][0]
 	var count := villagers(dt)
+	valley.contacts.update(hero,crowd,valley.fauna.flock,camera.position)
 	ui.debug = profile.report(sim,count,valley.active.size(),get_viewport()) if profile.shown else ""
