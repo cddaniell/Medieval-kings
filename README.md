@@ -1,5 +1,5 @@
 # KINGS MEDIEVAL
-### Da aldeia à coroa · 0.3.0 · protótipo jogável em português brasileiro
+### A cidadela do vale · 0.4.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
@@ -7,11 +7,21 @@ Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A p
 
 Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86-64 abra `KingsMedieval.x86_64`. Mantenha o arquivo `.pck` de mesmo nome ao lado do executável. A versão de desenvolvimento não possui assinatura digital. O renderizador Compatibility requer driver OpenGL 3.3 ou equivalente. Para reduzir o custo gráfico, abra **Configurações** e clique em **Qualidade gráfica** até chegar a **Econômico**. A tela permanece na resolução selecionada pelo sistema. A resolução interna do mundo varia conforme o perfil. O jogo inicia em Médio na primeira execução.
 
+## A cidadela do vale
+
+No menu, escolha **A cidadela do vale** para entrar na vila fortificada no dia 7. A cena começa do alto. Use a roda para aproximar e o botão direito para girar e inclinar a câmera. **V** volta ao fundador. A demonstração usa os espaços das outras visitas. Para começar com dez pessoas, escolha **Novo reino**.
+
+- **B → Muralhas** abre o traçado. Escolha Cortina, Torre final ou Portão. Ajuste a altura e a curvatura antes do segundo clique. O portão pede um trecho reto de pelo menos 12 m. Clique no início e no fim. A próxima seção já começa no último ponto. Aproxime o cursor de uma ponta antiga para unir os trechos.
+- Cada clique válido ao fim de um trecho aplica a despesa indicada e ergue a alvenaria. As três alturas são 3,6, 5,2 e 6,8 m. **Q** encerra a linha e depois sai da ferramenta. **Remover último trecho** exige confirmação e recupera metade de cada material, arredondada para baixo. Construa uma pedreira antes de traçar um perímetro longo.
+- **Operar portões** mostra os controles nas entradas visíveis. A pé, use **E** perto do arco. A passagem precisa estar desocupada para fechar. Conserve um caminho entre o depósito, os moradores e os postos.
+- **M** abre o mapa político. Clique nos domínios. Selecione **Ordens e composição** para ajustar a companhia e o objetivo. Em Normal, convoque seis pessoas livres e selecione Amieiros. Confira o custo antes de confirmar a disputa. **Ver tropas** acompanha o comandante. **Q** solta a câmera. No mapa, os comandos de uma e seis horas avançam toda a economia.
+- Uma ocupação é temporária. Para incorporar o domínio, escolha cessão do título antes da declaração e sele a paz após a vitória. Visite **Governo** e confira a lealdade. Em Pacífico, negocie uma compra em **Diplomacia**.
+
 ## Conhecer a vila
 
 **Visitar vila demonstrativa** abre uma partida jogável na manhã do dia 5. Há 28 moradores, 5 casas e seis ofícios em produção. Caminhe até o moinho, atravesse o rio pela ponte e visite a padaria a oeste das tendas. Use **F2** para esconder ou recuperar a interface e **V** para ver tudo do alto. A vila foi desenvolvida pelo simulador com os materiais iniciais. Você pode continuar construindo nela. Ela compartilha o intervalo automático com a campanha. Os espaços são separados. Use **Carregar partida → Ver partidas de demonstração** para recuperar uma visita ou a missão de abastecimento.
 
-**Novo reino** abre a escolha da dificuldade. **Fundar o vale** começa o dia 1 com dez moradores e o estoque inicial. **Continuar** considera as campanhas recuperáveis e também lê o formato anterior. Gravações novas usam o formato 2. Guarde cópias das partidas antigas para voltar às versões anteriores.
+**Novo reino** abre a escolha da dificuldade. **Fundar o vale** começa o dia 1 com dez moradores e o estoque inicial. **Continuar** considera as campanhas recuperáveis e lê os dois formatos anteriores. Gravações novas usam o formato 3. Guarde cópias das partidas antigas para voltar às versões anteriores.
 
 ## Novidades para experimentar
 
@@ -36,7 +46,9 @@ Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86
 
 | Comando | Ação |
 |---|---|
-| V, Tab ou M | Alternar entre personagem e mapa. Na vista aérea, arraste o botão direito para girar |
+| V ou Tab | Alternar entre personagem e vista aérea. Arraste o botão direito para girar e inclinar |
+| M | Abrir ou fechar o mapa político |
+| B | Construir edificações e muralhas |
 | E ou F | Inspecionar a construção próxima |
 | 1, 2, 3, 4 | Simulação em 1×, 2×, 5× ou 10×. Um dia dura 240 segundos em 1× |
 | Q | Voltar, parar de seguir ou abandonar uma prévia |

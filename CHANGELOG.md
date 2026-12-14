@@ -1,5 +1,13 @@
 # Histórico
 
+## 0.4.0 • A cidadela do vale • 14 de dezembro de 2026
+
+- Muralhas pagas por trecho, curvas, encaixe, três alturas, torres, portões com abertura, circulação e remoção confirmada.
+- Mapa político com seleção pelas fronteiras, comandos, convocação, progresso da marcha, ocupação e alteração de título.
+- Sete modelos civis revistos e oito uniformes originais, estandartes, comandantes montados e painel de campanha.
+- Cidadela demonstrativa do dia 7 gerada por ordens do jogo. Nova inclinação da vista aérea e zoom ampliado.
+- Correções do modo de portão no primeiro clique e da sobreposição de destinos na chegada da companhia. Formato 3 com leitura dos anteriores.
+
 ## 0.3.0 • Da aldeia à coroa • 14 de dezembro de 2026
 
 - Pelagem pintada diretamente na malha, correção de encaixes e revisão geométrica reproduzível nas poses geradas pelo jogo.

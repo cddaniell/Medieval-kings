@@ -6,6 +6,7 @@ var overhead := false
 var focus := Vector2.ZERO
 var distance := 3.88
 var altitude := 30.0
+var tilt := 1.05
 var pitch := 0.065
 var vy := 0.0
 var jump := 0.0
@@ -60,7 +61,7 @@ func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 	hero.walk(actual,dt,not Land.deck(s.player,sim.routes.bridges))
 
 func follow(sim: Settlement, hero: Traveler, dt: float, instant := false) -> void:
-	var angle := 1.05 if overhead else pitch
+	var angle := tilt if overhead else pitch
 	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*1.22
 	var basis_target := Basis(Vector3.UP,sim.s.yaw)*Basis(Vector3.RIGHT,-angle)
 	var length := altitude if overhead else distance

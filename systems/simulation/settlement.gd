@@ -1,6 +1,7 @@
 class_name Settlement
 extends RefCounted
 
+const Walls := preload("res://systems/construction/ramparts.gd")
 const Food := preload("res://systems/economy/provisions.gd")
 const Charter := preload("res://systems/diplomacy/charter.gd")
 const Army := preload("res://systems/territory/expedition.gd")
@@ -13,7 +14,7 @@ signal message(note: String)
 func _init(saved: Dictionary = {}) -> void:
 	if not saved.is_empty():
 		s = saved
-		for b in sites(): routes.add(b)
+		load_routes()
 		return
 	s = {"stock":Catalog.STOCK.duplicate(),"nature":{"floresta":9000,"jazida":5000},"coins":1000,
 		"merchant":{"pão":300,"madeira":400},"bank":6000,"prices":{"pão":7,"madeira":5},
@@ -27,6 +28,14 @@ func _init(saved: Dictionary = {}) -> void:
 		routes.add(b)
 		count(b)
 	for i in 10: s.people.append(Work.citizen(i,int(i/2.0)))
+
+func load_routes() -> void:
+	for b in sites(): routes.add(b)
+	for w in s.get("ramparts",[]): routes.add_wall(Walls.mask(w))
+
+func rebuild_routes() -> void:
+	routes = Routes.new()
+	load_routes()
 
 func sites() -> Array:
 	var active: Array = s.buildings.filter(func(b: Dictionary) -> bool: return b.progress>=0)
@@ -71,6 +80,10 @@ func validate(kind: String, p: Vector2, yaw: float, force := false) -> String:
 	if kind not in Catalog.ITEMS or not p.is_finite() or not is_finite(yaw): return "Projeto inválido"
 	var r: float = Catalog.ITEMS[kind][1]
 	if maxf(absf(p.x),absf(p.y))>490: return "Fora do vale"
+	if routes.walls:
+		for x in range(floori(p.x-r),ceili(p.x+r)+1):
+			for y in range(floori(p.y-r),ceili(p.y+r)+1):
+				if routes.walls.has(Vector2i(x,y)) and Vector2(x,y).distance_to(p)<r+0.1: return "Muralha no terreno"
 	if kind=="bridge":
 		if p.x!=Land.RIVER: return "Posicione sobre o rio"
 		for b in sites():
@@ -167,8 +180,7 @@ func remove_site(id: int) -> String:
 				label = "Reserva devolvida."
 	b.worker = -1
 	b.progress = -1.0
-	routes = Routes.new()
-	for site in sites(): routes.add(site)
+	rebuild_routes()
 	for c in s.people:
 		c.route = PackedVector2Array()
 		c.step = 0

@@ -7,6 +7,7 @@ var active := {}
 var flora := []
 var distant := []
 var clearings := {}
+var wall_clearings := {}
 var trunks := {}
 var structures := {}
 var wheels := []
@@ -36,6 +37,7 @@ func _ready() -> void:
 var atmosphere := ShaderMaterial.new()
 var tier := 2
 var season := 0
+var view_height := 0.0
 var day_factor := 1.0
 func lighting() -> void:
 	add_child(light)
@@ -74,7 +76,7 @@ func sun(hour: float) -> void:
 	light.light_color = Color("ff884d").lerp(Color("ffe8bc"),smoothstep(0.03,0.82,height))
 	env.ambient_light_color = Color("9cb1ed").lerp(Color("d5e1fe"),intensity)
 	env.ambient_light_energy = lerpf(0.25,0.43,intensity)
-	env.fog_density = lerpf(0.0033,0.007,twilight)
+	env.fog_density = lerpf(0.0033,0.007,twilight)*lerpf(1.0,0.33,smoothstep(15.0,55.0,view_height))
 	env.fog_light_color = Color("5069a5").lerp(Color("d6e1e2").lerp(Color("ffbc89"),twilight),intensity)
 	env.fog_light_energy = lerpf(0.35,0.85,intensity)
 	atmosphere.set_shader_parameter("sunlight",intensity)
@@ -167,7 +169,27 @@ func stream(center: Vector2) -> void:
 				far_node.visibility_range_begin = 68+tier*16
 				batch.add_child(far_node)
 
+func clear_walls(walls: Array) -> void:
+	var old := wall_clearings.keys()
+	wall_clearings.clear()
+	for w in walls:
+		var count := ceili(Settlement.Walls.length_built(w)/3.0)
+		for i in count+1:
+			var p := Settlement.Walls.point(w,float(i)/count)
+			for x in range(floori((p.x-3.5)/CELL),floori((p.x+3.5)/CELL)+1):
+				for z in range(floori((p.y-3.5)/CELL),floori((p.y+3.5)/CELL)+1):
+					var key := Vector2i(x,z)
+					if not wall_clearings.has(key): wall_clearings[key] = []
+					wall_clearings[key].append(p)
+	for key in old+wall_clearings.keys():
+		if active.has(key):
+			active[key].queue_free()
+			active.erase(key)
+	previous = Vector2i(999,999)
+
 func cleared(p: Vector2,key: Vector2i) -> bool:
+	for centre in wall_clearings.get(key,[]):
+		if p.distance_squared_to(centre)<12.25: return true
 	for circle in clearings.get(key,[]):
 		if p.distance_squared_to(circle[0])<circle[1]: return true
 	return false

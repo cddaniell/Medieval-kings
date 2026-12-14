@@ -184,6 +184,22 @@ static func dawn(sim) -> void:
 				declare(sim,r,1,true)
 				return
 
+# Reserve distinct walkable arrival cells. Near a built-up border, fan out
+# around the meeting place. A blocked crossing must never trap a campaign.
+static func muster(routes: Routes,amount: int) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var candidates: Array[Vector2] = []
+	if amount>=6: candidates.append(Vector2(55,-14))
+	for x in range(53 if amount>=6 else 56,46,-1):
+		for y in [-15,-14,-13]: candidates.append(Vector2(x,y))
+	for y in [-16,-12,-17,-11,-18,-10]:
+		for x in range(54,45,-1): candidates.append(Vector2(x,y))
+	for p in candidates:
+		if routes.blocked(p) or routes.route(Catalog.HUB,p).is_empty(): continue
+		result.append(p)
+		if result.size()==amount: break
+	return result
+
 static func advance(sim,dt: float) -> void:
 	var s: Dictionary = sim.s
 	var w: Dictionary = s.council
@@ -205,9 +221,12 @@ static func advance(sim,dt: float) -> void:
 			if not arrived: return
 			a.stage = 1
 			a.time = 0.0
+			var positions := muster(sim.routes,w.army.size())
+			if positions.size()!=w.army.size():
+				order_home(sim,"Sem espaço para a companhia")
+				return
 			for i in w.army.size():
-				var dest := Vector2(54+(i%4)*1.4,-15+floori(i/4.0)*0.7)
-				Work.go(s.people[w.army[i]],dest,"levy","Marcha para "+r.name)
+				Work.go(s.people[w.army[i]],positions[i],"levy","Marcha para "+r.name)
 		1:
 			if not a.incoming and a.id!=0 and not Charter.passage(w.regions[0]):
 				order_home(sim,"Fronteira fechada")

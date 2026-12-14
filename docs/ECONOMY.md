@@ -28,3 +28,9 @@ O orçamento regional inicial é de 430, 630 e 560 cobres respectivamente em Ami
 A proteção concede até 14 cobres de tributo por dia em troca de remessas e isenção. A compra retém o preço integral na assinatura e o distribui em parcelas diárias. Cartas em aberto não consomem recursos. Mercadorias futuras ficam sujeitas à disponibilidade na data de entrega. O saldo de uma remessa incompleta é transportado para o dia seguinte. Três atrasos consecutivos rompem o pacto. A primeira refeição tem prioridade sobre saídas regionais na virada do dia.
 
 A companhia recebe 3 cobres por pessoa e consome um pão extra por pessoa no início e a cada virada de dia. Se a reserva faltar, cai a moral. O soldo entra na bolsa de cada convocado. Ocupação custa até 18 cobres diários até a paz. O título pode ser cedido, ou o acordo pode render um tributo único ou passagem. A administração custa 4, 7 ou 10 cobres por dia conforme a região. O administrador custa mais 4 e acrescenta 3 de lealdade por dia. Políticas transferem até 5, 18 ou 10 cobres do orçamento local. Lealdade e autonomia limitam a cobrança.
+
+## Alvenaria em 0.4
+
+A extensão em metros é aproximada pela soma de doze cordas ao longo da curva. Para um nível entre zero e dois, a quantidade de pedra é o arredondamento para cima de `metros × (1 + 0,38 × nível) / 4,5`. A madeira é o arredondamento para cima de `metros / 6`. A torre acrescenta três pedras e uma madeira. O portão acrescenta cinco pedras e quatro madeiras. O débito único ocorre na confirmação. Não se reserva um trabalhador para esta categoria de obra.
+
+Ao desfazer o trecho mais recente, recupera-se metade de cada material incorporado, arredondada para baixo. Se o depósito não comportar tudo, a ordem falha sem modificar estoque ou construção. Abrir e fechar não gera despesa. As montarias da companhia são visuais e não entram no orçamento. O pão e o soldo continuam sendo debitados por pessoa.

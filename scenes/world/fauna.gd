@@ -12,6 +12,7 @@ const PLACES := [
 	["Swallow",0,-2],["Swallow",5,-6],["Swallow",-6,-5],["Swallow",-2,-16]
 ]
 var buildings := []
+var wall_cells := {}
 var quality := 2
 var flock := []
 var elapsed := 0.0
@@ -43,6 +44,7 @@ func _ready() -> void:
 	animate(0.0,Vector2.ZERO)
 
 func crowded(p: Vector2) -> bool:
+	if wall_cells.has(Vector2i(p.round())): return true
 	for b in buildings:
 		if b.kind not in ["road","bridge"] and p.distance_squared_to(b.pos)<pow(Catalog.ITEMS[b.kind][1]-0.4,2): return true
 	return false
@@ -51,6 +53,7 @@ func animate(dt: float, focus: Vector2) -> void:
 	elapsed += dt
 	for i in flock.size():
 		var f: Dictionary = flock[i]
+		if f.get("ridden",false): continue
 		var model: Node3D = f.model
 		var d := focus.distance_to(f.origin)
 		model.visible = d < 30+quality*18 and (quality>0 or i%2==0)

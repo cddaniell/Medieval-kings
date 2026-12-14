@@ -1,6 +1,6 @@
 class_name Archive
 extends RefCounted
-const FORMAT := 2
+const FORMAT := 3
 
 static func path(slot: String) -> String:
 	return "user://"+slot+".km"
@@ -8,7 +8,7 @@ static func path(slot: String) -> String:
 static func read(file: String) -> Dictionary:
 	var stream := FileAccess.open(file,FileAccess.READ)
 	if stream==null or stream.get_length()<68 or stream.get_length()>64000000: return {}
-	if stream.get_32() not in [1,FORMAT]: return {}
+	if stream.get_32() not in [1,2,FORMAT]: return {}
 	var checksum := stream.get_buffer(64).get_string_from_ascii()
 	var payload := stream.get_buffer(stream.get_length()-68)
 	if digest(payload)!=checksum: return {}
@@ -37,6 +37,10 @@ static func valid(d: Dictionary) -> bool:
 	for key in ["yaw","hour","played"]:
 		if typeof(d.get(key)) not in [TYPE_FLOAT,TYPE_INT] or not is_finite(d[key]): return false
 	if not d.get("expanded") is bool or not d.get("won") is bool or not d.get("player") is Vector2 or not d.player.is_finite(): return false
+	if d.has("ramparts"):
+		if not d.ramparts is Array: return false
+		for w in d.ramparts:
+			if not Settlement.Walls.valid(w): return false
 	if d.has("demo") and not d.demo is bool: return false
 	if d.has("provisions") and (not d.provisions is Dictionary or not d.provisions.has_all(["resolved","milled","imported","initial","flour"])): return false
 	if d.hour<0 or d.hour>=24 or d.season>3 or d.people.is_empty() or not d.finished.is_empty(): return false

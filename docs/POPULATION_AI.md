@@ -20,3 +20,7 @@ As pessoas mantêm o identificador e alternam entre seis modelos importados conf
 ## Serviço público e retorno em 0.3
 
 As tarefas return e levy excluem a pessoa da lista de trabalhadores livres. Uma devolução carrega o lote até o centro e aguarda se o depósito estiver lotado. Uma convocação seleciona apenas moradores livres e sem carga. A primeira pessoa da lista é o comandante. Trabalhos ocupados precisam ser encerrados pelo jogador. Após o retorno, a pessoa segue para casa e pode receber outra profissão. O visual da coluna é derivado das posições da companhia. Os moradores do outro lado da ponte são representações regionais limitadas, sem inventários locais duplicados.
+
+## Deslocamento pelas muralhas em 0.4
+
+A prévia testa obstáculos, materiais e presença de moradores. O clique final testa a conectividade do estoque com os destinos. Cidadãos ociosos voltam ao depósito se não puderem visitar o ponto habitual. A campanha atribui um local acessível e distinto por pessoa no Passo. Se não houver espaço para todos, a companhia recebe ordem de retorno. Uma lista de posições de chegada não resolve aglomerações durante a viagem. A representação ainda usa deslocamentos laterais aproximados em grupos.

@@ -4,6 +4,7 @@ extends RefCounted
 var grid := AStarGrid2D.new()
 var bridges := []
 var obstacles := {}
+var walls := {}
 var roads := []
 var usec := 0
 var last_mask := PackedInt32Array()
@@ -72,6 +73,7 @@ func add(b: Dictionary) -> void:
 			obstacles[key].append([p,r])
 
 func blocked(p: Vector2) -> bool:
+	if walls.has(Vector2i(p.round())): return true
 	if maxf(absf(p.x),absf(p.y))>499: return true
 	if Land.water(p) and not Land.deck(p,bridges): return true
 	for pair in obstacles.get(Vector2i((p/10).floor()),[]):
@@ -93,3 +95,31 @@ func route(a: Vector2, b: Vector2) -> PackedVector2Array:
 	var path := grid.get_point_path(src,dst)
 	usec += Time.get_ticks_usec()-start
 	return path
+
+func add_wall(cells: Dictionary) -> void:
+	last_mask.clear()
+	for p in cells:
+		grid.set_point_solid(p)
+		walls[p] = true
+
+# Temporarily cover only the previously free cells. Validate each occupied
+# destination before committing so a closed perimeter cannot strand a worker.
+func connected(cells: Dictionary,sites: Array,people: Array,player: Vector2) -> bool:
+	var changed := []
+	var checks := {Vector2i(player.round()):true, Vector2i(54,-14):true}
+	for b in sites:
+		if b.kind!="road": checks[Vector2i(b.door)] = true
+	for c in people:
+		checks[Vector2i(c.pos.round())] = true
+		checks[Vector2i(c.target.round())] = true
+	for cell in cells:
+		if not grid.is_point_solid(cell):
+			grid.set_point_solid(cell)
+			changed.append(cell)
+	var clear := true
+	for cell in checks:
+		if grid.is_point_solid(cell) or grid.get_id_path(cell,Vector2i(Catalog.HUB)).is_empty():
+			clear = false
+			break
+	for cell in changed: grid.set_point_solid(cell,false)
+	return clear

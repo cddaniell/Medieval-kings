@@ -13,6 +13,7 @@ func _ready() -> void:
 	add_child(near_bridge)
 	for i in 6:
 		var actor := Traveler.new(3+i)
+		actor.dress(2)
 		envoys.append(actor)
 		near_bridge.add_child(actor)
 		actor.visible = false
@@ -59,12 +60,19 @@ func update(s: Dictionary,focus: Vector2,dt: float,valley: Valley,clock: float) 
 	var n := mini(envoys.size(),a.enemy if active else (3 if flag==1 else 2))
 	var time := clampf(a.time/a.duration,0,1) if active and a.stage==1 else 1.0
 	var x := lerpf(63.0,2.0 if active and a.incoming else 58.0,time)
+	if active and a.stage==0: x = 63
+	if active and a.stage==3 and not a.incoming:
+		x -= 0.63*sin(a.time*PI*2.0)+clampf(a.score*0.02,-0.6,0.6)*-1
 	for i in envoys.size():
 		var actor := envoys[i]
 		if i>=n:
 			actor.visible = false
 			continue
-		var at := Vector2(x+1.17*floori(i/2.0),-14.6+1.24*(i%2))
+		var at := Vector2(x+1.28*floori(i/3.0),-15.15+1.15*(i%3))
+		if active and n>=4 and not a.incoming:
+			at = Vector2(x+0.82,-14) if i==0 else Vector2(x+2.91+1.21*floori((i-1)/3.0),-15.19+1.19*((i-1)%3))
+		actor.standard(active and i==0)
+		actor.dress(1 if not active and flag==2 else 2)
 		if active and a.incoming: at.y += 17.0*smoothstep(0.96,1.0,time)
 		if not active: at = Vector2(58+4*i+1.7*sin(clock*0.57+i*3.1),-16.3+0.39*cos(clock*0.7+i))
 		var prev := Vector2(actor.position.x,actor.position.z)
@@ -72,4 +80,5 @@ func update(s: Dictionary,focus: Vector2,dt: float,valley: Valley,clock: float) 
 		actor.visible = true
 		var here := prev.move_toward(at,dt*2.7)
 		actor.position = Land.floor_at(here,[Land.CROSSING])
+		actor.face_other = int(active and a.stage in [2,3])
 		actor.walk((here-prev)/maxf(dt,0.001),dt,not Land.deck(here,[Land.CROSSING]))

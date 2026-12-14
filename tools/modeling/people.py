@@ -60,7 +60,12 @@ class Atelier:
         self.tunic=["294661","5a7768","a8642c","803744","456176","94733e","5c6144"][person]
         self.trims=["c6924a","d2ad63","d2b170","dfab69","b58d51","f5d699","a77747"][person]
         self.sign="Body"
-        self.n=32 if self.hero else 20
+        self.n=44 if self.hero else 32
+        self.uniform=name.startswith(("levy","guard"))
+        self.metal=False
+        if self.uniform:
+            self.tunic="a72936" if name.startswith("levy") else "265598"
+            self.trims=GOLD if name.startswith("levy") else "ebe3c8"
     def pt(self,p,col,uv=(0,0),binding=None):
         if isinstance(col,str):col=rgb(col)
         if binding is None:binding=self.sign
@@ -69,7 +74,7 @@ class Atelier:
         self.weights.append(binding)
         self.verts.append(tuple(p))
         self.paint.extend([*col,1])
-        self.uv.append(uv)
+        self.uv.append((uv[0]+(8 if self.metal else 0),uv[1]))
         return len(self.verts)-1
     def surface(self,steps,rows,evaluate,closed=True,flip=False):
         prev=[]
@@ -87,6 +92,20 @@ class Atelier:
     def form(self,outline,c,n=None,origin=(0,0,0),sculpt=None,closed=True):
         """Outline rings ascend from bottom to top. Optional x/y offsets and painted AO."""
         if n is None:n=self.n
+        # Shape-preserving Hermite interpolation at the sculpted contours.
+        # Retain the exact authored knots and avoid bulges on thin hems.
+        if len(outline)>=5 and n>=10 and all(b[0]>a[0] for a,b in zip(outline,outline[1:])):
+            rows=[(*p,*(0,0,1)[len(p)-3:]) for p in outline]
+            outline=[rows[0]]
+            def tangent(a,b):return 2*a*b/(a+b) if a*b>0 else 0
+            for i,(a,b) in enumerate(zip(rows,rows[1:])):
+                prev=rows[max(i-1,0)]
+                nxt=rows[min(i+2,len(rows)-1)]
+                mid=[]
+                for j,(u,v) in enumerate(zip(a,b)):
+                    offset=(tangent(u-prev[j],v-u)-tangent(v-u,nxt[j]-v))/8 if 0<j<5 else 0
+                    mid.append((u+v)*.5+offset)
+                outline.extend([mid,b])
         ox,oy,oz=origin
         def vertex(u,v):
             a=u*tau
@@ -115,6 +134,12 @@ class Atelier:
         """Tapered strokes along arbitrary 3D curves, used for yarn, hair and fingers."""
         if isinstance(radius,(float,int)): radius=[radius]*len(pts)
         pts=[Vector(p) for p in pts]
+        if len(pts)>=4 and n>=6 and not isinstance(color,list):
+            old,rad=pts,radius
+            pts,radius=[old[0]],[rad[0]]
+            for i,(a,b) in enumerate(zip(old,old[1:])):
+                pts.extend([(.5625*(a+b)-.0625*(old[max(0,i-1)]+old[min(len(old)-1,i+2)])),b])
+                radius.extend([.5*(rad[i]+rad[i+1]),rad[i+1]])
         axes=[]
         for i,p in enumerate(pts):
             t=norm(pts[min(i+1,len(pts)-1)]-pts[max(0,i-1)])
@@ -183,13 +208,16 @@ class Atelier:
             z=p[2]
             t=sin(a*5+v*3)+.42*sin(a*9-2.6*v)+.39*sin(z*50+a*2)
             return (p[0]+.005*t*cos(a),p[1]+.005*t*sin(a),z+.005*sin(2*a+v*2)),shade(c,.88+.17*t)
-        self.form([(1.05,.058,.07,s*.288,-.015,.48),(1.084,.073,.076,s*.284,-.013),(1.124,.066,.074,s*.282,-.022,.76),(1.142,.075,.078,s*.281,-.017),(1.16,.066,.074,s*.277,-.016,.62),(1.21,.071,.081,s*.265,-.016),(1.28,.074,.088,s*.252,-.009),(1.37,.082,.094,s*.238,0),(1.43,.085,.101,s*.217,0),(1.48,.064,.085,s*.206,.002),(1.506,.025,.042,s*.196,0)],self.tunic,14 if self.hero else 10,sculpt=wrinkle)
+        self.form([(1.05,.058,.07,s*.288,-.015,.48),(1.084,.073,.076,s*.284,-.013),(1.124,.066,.074,s*.282,-.022,.76),(1.142,.075,.078,s*.281,-.017),(1.16,.066,.074,s*.277,-.016,.62),(1.21,.071,.081,s*.265,-.016),(1.28,.074,.088,s*.252,-.009),(1.37,.082,.094,s*.238,0),(1.43,.085,.101,s*.217,0),(1.48,.064,.085,s*.206,.002),(1.506,.025,.042,s*.196,0)],"505767" if self.uniform else self.tunic,22 if self.hero else 18,sculpt=wrinkle)
         self.sign="Arm"+side
         if self.hero:
             self.band(1.12,s*.282,-.017,.079,.083,.091,BLUE,14)
             self.band(1.093,s*.282,-.017,.082,.086,.006,self.trims,14)
         self.sign="Elbow"+side
-        self.form([(.866,.039,.044,s*.294,.038),(.93,.044,.046,s*.295,.023),(1.018,.053,.059,s*.289,.003),(1.084,.058,.061,s*.286,-.014)],self.skin,12)
+        self.form([(.866,.039,.044,s*.294,.038),(.93,.044,.046,s*.295,.023),(1.018,.053,.059,s*.289,.003),(1.084,.058,.061,s*.286,-.014)],"4b3930" if self.uniform else self.skin,16)
+        if self.uniform:
+            for z,r in [(.92,.052),(1.037,.064)]:
+                self.band(z,s*.294,.023-(z-.92)*.21,r,r+.005,.022,BRONZE,14)
         if self.hero:
             self.band(.914,s*.297,.034,.047,.054,.043,OAK,12)
             self.band(.912,s*.297,.034,.048,.055,.013,SEAM,12)
@@ -219,7 +247,7 @@ class Atelier:
             f=sin(a*8-v)+.48*sin(a*14+v*1.8)
             return (p[0]+.011*cos(a)*f,p[1]+.013*sin(a)*f,p[2]+.009*sin(a*4-v)),shade(c,.91+.22*f)
         skirt=[(.683,.256,.233,0,0,.55),(.69,.26,.236),(.708,.256,.231),(.86,.234,.191),(.964,.209,.159),(1.05,.166,.132,0,0,.54)]
-        if self.female:
+        if self.female and not self.uniform:
             skirt=[(.302,.319,.295,0,0,.49),(.316,.321,.294),(.338,.318,.29),(.56,.284,.26)]+skirt[2:]
         # Transfer tension across the hem without stitching one half to a
         # single leg. Both sides taper to the belt where the cloth is pinned.
@@ -232,7 +260,7 @@ class Atelier:
         self.form(skirt,self.tunic,self.n,sculpt=drape)
         if self.hero:
             self.form([(.693,.263,.239),(.702,.263,.239)],self.trims,self.n,sculpt=drape,closed=False)
-        if self.female or self.person==4:
+        if not self.uniform and (self.female or self.person==4):
             def apron(u,v):
                 a=(u-.5)*2.18+.06*cos(v*3)
                 z=mix(.53 if self.female else .71,1.061,v)+.016*sin(a*4)
@@ -263,7 +291,12 @@ class Atelier:
             cheek=exp(-((abs(x)-.057)/.03)**2-((z-1.679)/.024)**2)*f
             socket=exp(-((abs(x)-.039)/.029)**2-((z-1.703)/.014)**2)*f
             brow=exp(-((abs(x)-.037)/.036)**2-((z-1.721)/.016)**2)*f
-            y+=cheek*.012-socket*.005+brow*.007
+            # Cheek plane, philtrum, shadow beneath the lip and tapered jaw.
+            gum=exp(-((z-1.633)/.019)**2-(x/.033)**2)*f
+            chin=exp(-((z-1.597)/.016)**2-(x/.032)**2)*f
+            y+=cheek*.010-socket*.006+brow*.007+gum*.002+chin*.005
+            x*=1-(.13 if self.female else .045)*ramp(1.69,1.58,z)
+            c=shade(c,.76+.24*max(0,sin(a))+.045*cos(13*a)*f)
             blush=shade(fade(c,"b24736",cheek*.41),1-socket*.44+brow*.04)
             return (x,y,z),blush
         self.form([(1.57,.022,.043,0,.051,.56),(1.582,.045,.07,0,.033,.81),
@@ -271,11 +304,11 @@ class Atelier:
                    (1.659,.083,.092,0,.013),(1.681,.092,.098,0,.009,1.075),
                    (1.703,.092,.099,0,.006,.96),(1.723,.094,.102,0,.006,1.08),
                    (1.751,.095,.104,0,.003,1.13),(1.786,.083,.099,0,.002),
-                   (1.816,.056,.074,0,-.002),(1.83,.014,.033)],self.skin,24 if self.hero else 16,sculpt=sculpt)
+                   (1.816,.056,.074,0,-.002),(1.83,.014,.033)],self.skin,56 if self.hero else 40,sculpt=sculpt)
         # Nose bridge, alae, nostrils and restrained lip contour.
         self.form([(1.646,.008,.008,0,.11,.61),(1.655,.017,.016,0,.116,.8),
                    (1.662,.015,.022,0,.117,1.08),(1.673,.011,.014,0,.112),
-                   (1.704,.009,.012,0,.101),(1.73,.014,.008,0,.102)],self.skin,10)
+                   (1.704,.009,.012,0,.101),(1.73,.014,.008,0,.102)],self.skin,18)
         lipcolor=fade(self.skin,"823f39",.63)
         self.cord([(-.029,.099,1.628),(-.009,.106,1.63),(0,.107,1.629),(.009,.106,1.63),(.029,.099,1.628)],
                   [.001,.004,.003,.004,.001],lipcolor,5)
@@ -285,21 +318,32 @@ class Atelier:
             self.gem((s*.016,.114,1.655),(.008,.01,.006),self.skin,7,4)
             self.gem((s*.012,.124,1.653),(.004,.003,.002),"5f392d",6,3)
             # almond shaped eyes, irises, catchlights, upper lid and expressive brows
-            self.gem((s*.038,.094,1.701),(.018,.008,.0074),"e5d8ba",10,5)
+            self.gem((s*.038,.093,1.701),(.017,.009,.0066),"cdb79d",14,8)
+            self.cord([(s*.019,.1,1.696),(s*.033,.101,1.694),(s*.046,.099,1.694),(s*.056,.094,1.7)],
+                      [.001,.0028,.0026,.001],shade(self.skin,.87),6)
+            self.cord([(s*.017,.1,1.7),(s*.029,.101,1.709),(s*.042,.098,1.711),(s*.056,.092,1.704)],
+                      [.002,.004,.004,.002],shade(self.skin,.8),7)
             self.gem((s*.037,.101,1.701),(.006,.0025,.006),["3a4734","444429","3a2827"][self.person%3],8,4)
             self.gem((s*.037,.103,1.701),(.0032,.0011,.004),BLACK,6,3)
             self.gem((s*.037+.0019,.1045,1.703),(.0014,.00075,.0014),"fff7db",5,3)
             self.cord([(s*.017,.101,1.698),(s*.026,.104,1.706),(s*.04,.1015,1.708),
                        (s*.054,.095,1.706),(s*.061,.09,1.702)],[.001,.0017,.002,.0017,.0005],DARK,4)
-            self.cord([(s*.017,.11,1.721),(s*.032,.11,1.723),(s*.05,.101,1.726),(s*.069,.084,1.716)],
+            self.cord([(s*.017,.109,1.72),(s*.032,.11,1.723),(s*.05,.101,1.726),(s*.069,.079,1.716)],
                       [.0025,.004 if self.female else .006,.005,.001],self.hair,6)
             self.gem((s*.091,.001,1.667),(.017,.017,.034),shade(self.skin,.78),7,5)
             self.gem((s*.096,.013,1.671),(.010,.006,.023),fade(self.skin,"974439",.7),7,4)
             if self.hero:
                 self.cord([(s*.099,.012,1.65),(s*.104,.012,1.673),(s*.101,.012,1.694),(s*.094,.011,1.697)],.004,self.skin,5)
         if self.person in [0,2,6]:
-            for i in range(21):
-                a=(i-10)*.147
+            # Blend the roots into a continuous band under the jaw.
+            def stubble(u,v):
+                a=(u-.5)*3.08
+                r=abs(sin(a))
+                z=mix(1.559+.077*r**1.7,1.608+.072*r*r,v)
+                return (.085*sin(a),.106*cos(a)+.003,z),shade(self.hair,.6+.25*v),(u,v),None
+            self.surface(30,4,stubble,False,True)
+            for i in range(29):
+                a=(i-14)*.105
                 p0=(.086*sin(a),.105*cos(a)+.004,1.602+.08*abs(sin(a))**2)
                 p1=(.083*sin(a),.106*cos(a)+.006,1.578+.07*abs(sin(a))**1.4)
                 p2=(.079*sin(a),.093*cos(a)+.007,1.547+.078*abs(sin(a))**1.7+.01*self.rng.random())
@@ -307,7 +351,7 @@ class Atelier:
             for s in [-1,1]:
                 self.cord([(0,.109,1.639),(s*.016,.111,1.639),(s*.03,.103,1.631),(s*.041,.099,1.615)],[.005,.009,.008,.002],self.hair,7)
             self.gem((0,.095,1.57),(.036,.015,.037),self.hair)
-        self.locked_hair()
+        if not self.uniform:self.locked_hair()
     def locked_hair(self):
         # Separate groups of curled locks with darker roots and lighter ridges.
         c=self.hair
@@ -317,21 +361,21 @@ class Atelier:
             z+=(.094*sin(a)+.007*sin(7*a))*f
             return (x,y,z),col
         self.form([(1.659,.092,.101,0,-.002,.45),(1.718,.101,.115,0,-.004,.8),(1.768,.105,.117,0,-.004),
-                   (1.816,.083,.095,0,-.008,1.23),(1.842,.024,.038,0,-.011,.96)],c,18,sculpt=cap)
+                   (1.816,.083,.095,0,-.008,1.23),(1.842,.024,.038,0,-.011,.96)],c,32,sculpt=cap)
         if self.person==3:
             self.gem((0,-.109,1.725),(.075,.074,.082),c,13,8)
             for i in range(7):
                 self.gem((.018*sin(i*2.6),-.136,1.686-i*.041),(.031-.0016*i,.04-.002*i,.039),shade(c,.87+.16*(i%2)),7,4)
             self.band(1.433,0,-.133,.025,.032,.024,RED)
         if self.person in [1,2,4,5]:return
-        for i in range(21 if self.hero else 15):
-            a=i*tau/(21 if self.hero else 15)
+        for i in range(30 if self.hero else 23):
+            a=i*tau/(30 if self.hero else 23)
             light=1 if self.person==6 else 1.18
             layer=shade(c,.8+.75*self.rng.random())
             def q(d,z,t):
                 return (d*cos(a+t),1.15*d*sin(a+t)-.002,z)
-            fall=.079*sin(a)
-            p=[(.018,.003,1.841),q(.067,1.835,-.19),q(.099,1.799,-.14),q(.109,1.755+.58*fall,-.12),q(.102,1.711+.78*fall,.05),q(.105,1.688+.91*fall+.012*sin(a*9),.17)]
+            fall=.074*sin(a)+.008*sin(4*a+.8)
+            p=[(.018,.003,1.853),q(.069,1.837+.004*sin(a*6),-.19),q(.102,1.803+.007*cos(a*3),-.14),q(.109,1.755+.58*fall,-.12),q(.102,1.711+.78*fall,.05),q(.105,1.688+.91*fall+.012*sin(a*9),.17)]
             self.cord(p,[.014,.021,.021,.024,.019,.001],layer,7,.53,(cos(a),sin(a)*1.1,.14))
             if self.hero:
                 streaks=[Vector(v)+norm((cos(a),sin(a),.38))*.012 for v in p[1:-1]]
@@ -506,6 +550,29 @@ class Atelier:
                       .029,OAK,8,.23)
         elif self.person in [1,4,6]:
             self.form([(1.429,.184,.16),(1.445,.196,.159),(1.531,.11,.106),(1.564,.083,.098)],IVORY if self.female else "73503c",18)
+    def livery(self):
+        self.sign="Spine"
+        self.form([(1.396,.202,.165,0,0,.54),(1.418,.223,.172),(1.44,.199,.158),(1.5,.14,.134),(1.556,.092,.098)],"464859",26)
+        # Cloth insignia: an ear of grain for the valley, lozenge for the march.
+        for s in [-1,1]:
+            for z,y in [(1.185,.149),(1.236,.157),(1.287,.164)]:
+                self.cord([(0,y,z),(s*.034,y-.001,z+.024),(s*.055,y-.004,z+.058)],[.003,.013,.001],self.trims,7,.4)
+        self.cord([(0,.147,1.141),(0,.156,1.226),(0,.167,1.31),(0,.17,1.367)],[.003,.005,.012,.001],self.trims)
+        self.sign="Head"
+        def coif(p,c,a,v):
+            t=clamp((1.762-p[2])/.19)
+            return (p[0],p[1],p[2]+t*.19*max(0,sin(a))**.6),shade(c,1+.16*sin(25*a))
+        self.form([(1.539,.107,.112),(1.619,.115,.122),(1.735,.113,.126),(1.81,.101,.12)],"434557",32,sculpt=coif,closed=False)
+        self.metal=True
+        self.form([(1.736,.118,.133,0,0,.45),(1.752,.121,.135),(1.8,.117,.127),(1.842,.102,.113),
+                   (1.875,.077,.084),(1.898,.039,.044),(1.904,.006,.009)],"8b969e",32)
+        if self.person%2:
+            self.form([(1.728,.171,.185,0,0,.39),(1.734,.175,.188),(1.743,.171,.185),(1.777,.117,.131)],"7c838a",32,closed=False)
+        self.band(1.767,0,0,.124,.138,.023,"90724d",32)
+        for i in range(12):
+            a=i*tau/12
+            self.gem((.124*sin(a),.138*cos(a),1.768),(.004,.004,.004),LIGHT,6,4)
+        self.metal=False
     def build(self):
         self.rig()
         for s in [-1,1]:
@@ -513,9 +580,11 @@ class Atelier:
             self.arm(s)
         self.torso()
         self.face()
-        self.hat()
-        if self.hero:self.cape()
-        self.collar()
+        if self.uniform:self.livery()
+        else:
+            self.hat()
+            if self.hero:self.cape()
+            self.collar()
         self.write()
     def write(self):
         scene=bpy.context.scene
@@ -592,6 +661,8 @@ def main():
     weave()
     for i,name in enumerate(['founder','leonor','martim','ines','tome','beatriz','gil']):
         Atelier(name,i).build()
+    for i in range(6):Atelier("levy"+str(i),i+1).build()
+    for i in range(2):Atelier("guard"+str(i),6-i*3).build()
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(BLENDS/"people.blend"),compress=True)
 if __name__=='__main__':main()

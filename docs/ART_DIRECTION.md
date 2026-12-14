@@ -55,3 +55,13 @@ godot --audio-driver Dummy -s tests/animal_views.gd -- /tmp/fauna
 ~~~
 
 O segundo comando usa conectividade de componentes, limites espaciais, interseção de superfícies e proximidade. São 110 peças, 13 espécies, uma pose base e 16 amostras animadas. Nenhum conjunto desconectado foi detectado na revisão. A auditoria não mede a qualidade de toda interseção, a aderência de cada pata ao terreno ou todos os instantes entre amostras.
+
+## A cidadela do vale • 0.4.0
+
+As duas referências públicas de vídeo orientaram a leitura de gestos e o ritmo das mudanças de escala. A primeira inspirou o encaixe contínuo e a prévia em perspectiva. A segunda orientou a distinção de grupos, a passagem para o mapa e a leitura de território. Nenhum quadro, logotipo, arquivo de jogo ou modelo dessas obras foi incorporado.
+
+A geração da oficina usa Blender 4.3.2. Os perfis dos rostos, braços, tecidos e botas têm interpolação com tangente limitada. A boca e os olhos têm contorno próprio. Os cabelos usam curvas afiladas com transições suavizadas. A pele continua estilizada. Os sete civis, seis convocados e dois rivais ficam em `art/source/blender/people.blend`. O traje do vale usa vinho e o do rival, azul. A espiga bordada remete ao Vale do Trigo. O metal usa uma faixa própria de UV. Os arquivos GLB do projeto são as versões de execução.
+
+O relevo é gerado do zero por `python3 tools/baking/relief.py` com NumPy, SciPy e Pillow. A textura estática não contém dados de propriedade. O jogo desenha os rios, o relevo político, os nomes e os brasões por cima dela. Os polígonos podem ser ajustados em `scenes/interface/provinces.gd`. As pedras, cornijas, torres e arcos vêm da geometria procedural de `scenes/world/curtain.gd`. A versão de distribuição funciona sem Blender, Python ou rede.
+
+Use `godot --audio-driver Dummy -s tests/tailor.gd -- /tmp/atelier` para conferir rostos e uniformes na mesma iluminação. O roteiro `tools/citadel_reel.sh` captura a simulação em passo fixo de 30 Hz com câmeras programadas, saltos de tempo e mixagem da música original. O clipe de desenvolvimento foi capturado antes da animação final das folhas de madeira e do ajuste de orientação no recuo.

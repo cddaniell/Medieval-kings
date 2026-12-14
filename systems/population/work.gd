@@ -53,6 +53,7 @@ static func tick(s: Dictionary, c: Dictionary, routes: Routes, dt: float) -> voi
 			if not night and c.target==destination:
 				var z: int = (c.id*7+s.day)%22-12
 				destination = Vector2(roundf(Land.path_x(z)),z)
+				if routes.walls and routes.route(c.pos,destination).is_empty(): destination = Catalog.HUB
 			go(c,destination,"walk","Descanso" if night else "Livre")
 			c.timer = 1.0+c.id%5
 		return

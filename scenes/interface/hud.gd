@@ -1,7 +1,9 @@
 class_name Hud
 extends Parchment
 const Council := preload("res://scenes/interface/council.gd")
+var atlas := preload("res://scenes/interface/provinces.gd").new()
 var council := Council.new()
+var fort: Node3D
 var tracking := -1
 var itinerary := PackedVector2Array()
 var following := ""
@@ -50,6 +52,11 @@ func _draw() -> void:
 	var cx := size.x/2
 	if screen=="title":
 		title_menu(has_save)
+	elif screen=="provinces":
+		atlas.draw(self,s,council)
+	elif screen=="walls":
+		top(s,speed)
+		preload("res://scenes/interface/mason.gd").draw(self,fort)
 	elif screen in ["","build","inspect"]:
 		top(s,speed)
 		if tracking>=0 and screen!="build":
@@ -63,7 +70,9 @@ func _draw() -> void:
 			for i in NAV.size():
 				button(cx-553+i*159,size.y-57,153,40,bindings.label(NAV_KEYS[i])+"   "+NAV[i][0].get_slice("   ",1),NAV[i][1],screen=="build" and not i,15)
 			if screen=="build": catalog()
-			else: goals(s)
+			else:
+				goals(s)
+				button(20,299,298,38,bindings.label(KEY_M)+"   Mapa político","provinces")
 			if screen=="inspect" and selection>=0: inspect(s.buildings[selection])
 		else:
 			if hint!="":
@@ -73,6 +82,8 @@ func _draw() -> void:
 			words(cx-335,size.y-33,"%s  Caminhar      %s  Construir      %s  Moradores      %s  Vista aérea      %s  Menu"%[directions(),bindings.label(KEY_B),bindings.label(KEY_P),bindings.label(KEY_V),bindings.label(KEY_ESCAPE)],15,PALE,670,false,true)
 			if s.day==1 and not s.counts.has("house") and hint=="" and note_timer<=0:
 				words_shadow("Erga uma casa com %s e atribua um lenhador com %s."%[bindings.label(KEY_B),bindings.label(KEY_P)],size.y-87)
+		if screen=="" and debug=="" and s.has("council") and s.council.war:
+			campaign(s.council)
 		if debug!="":
 			panel(Rect2(size.x-322,82,302,273))
 			var row := 0
@@ -88,8 +99,8 @@ func _draw() -> void:
 		hover += offset
 		for pair in buttons: pair[0].position += offset
 		draw_set_transform(Vector2.ZERO)
-	if note_timer>0 and screen!="council":
-		var y := 79.0 if screen in ["","build","inspect"] else 20.0
+	if note_timer>0 and screen not in ["council","provinces"]:
+		var y := 79.0 if screen in ["","build","inspect","walls"] else 20.0
 		panel(Rect2(cx-288,y,576,40))
 		words(cx-283,y+26,notice,16,GOLD,566,false,true)
 
@@ -149,7 +160,8 @@ func catalog() -> void:
 		if kind not in ["road","bridge"]:
 			jewel(footprint[0].x,footprint[0].y,7)
 	panel(Rect2(20,81,286,510))
-	words(38,115,"Construções",24,GOLD,-1,true)
+	words(38,115,"Projetos",23,GOLD,-1,true)
+	button(151,90,138,36,"Muralhas","walls",true,16)
 	for i in 8:
 		var id: String = Catalog.ITEMS.keys()[page*8+i]
 		button(37,134+i*47,252,41,Catalog.ITEMS[id][0],"plan/"+id,kind==id)
@@ -257,7 +269,7 @@ func dialog(s: Dictionary) -> void:
 		"help","credits":
 			var lines := [
 				"%s   Andar ou mover mapa. %s   Correr. %s   Saltar."%[directions(),bindings.label(KEY_SHIFT),bindings.label(KEY_SPACE)],
-				"Mouse   Olhar. Roda   Zoom. %s, %s ou %s   Alternar a vista aérea."%[bindings.label(KEY_V),bindings.label(KEY_TAB),bindings.label(KEY_M)],
+				"Mouse   Olhar. Roda   Zoom. %s ou %s   Vista aérea. %s   Mapa político."%[bindings.label(KEY_V),bindings.label(KEY_TAB),bindings.label(KEY_M)],
 				"%s   Construir. %s   Girar. %s   Voltar. Clique numa obra para cancelá-la."%[bindings.label(KEY_B),bindings.label(KEY_R),bindings.label(KEY_Q)],
 				"%s   Escolha um morador livre e uma vaga. A produção segue para o centro."%bindings.label(KEY_P),
 				"O lenhador e o moinho já estão disponíveis. %s   Estoque e cadeia do pão."%bindings.label(KEY_I),
@@ -324,3 +336,22 @@ func provisions(s: Dictionary) -> void:
 	button(36,455,234,48,"Importar pão","trade")
 	button(294,455,234,48,"Moradores","people")
 	button(551,455,225,48,"Estoque","stock")
+
+func campaign(w: Dictionary) -> void:
+	var x := size.x-313
+	var a: Dictionary = w.war
+	var stage: String = Settlement.Army.STEPS[a.stage]
+	panel(Rect2(x,83,293,158))
+	words(x+15,112,w.regions[a.id].name,20,GOLD,-1,true)
+	words(x+15,139,"%s   ·   %d do Vale   ·   %d rivais"%[stage,w.army.size(),a.enemy],14)
+	words(x+15,163,"Moral %d    •    Fadiga %d    •    Apoio %d"%[w.morale,w.fatigue,a.ally],14,MUTED)
+	var balance := 0.5+0.48*tanh(a.score/40.0)
+	if a.stage<2: balance = 0.0 if a.stage==0 else clampf(a.time/a.duration,0,1)
+	if a.stage==4: balance = 1
+	if a.stage==5: balance = 0
+	if a.stage!=6:
+		draw_rect(Rect2(x+15,177,263,5),Color("496389"))
+		draw_rect(Rect2(x+15,177,263*balance,5),Color("d06154"))
+	var label := "Negociar a paz" if a.stage in [4,5] else "Abrir mapa político"
+	if aerial: button(x+15,194,263,34,label,"provinces",a.stage in [4,5],15)
+	else: words(x+15,219,bindings.label(KEY_M)+"    "+label,15,GOLD)

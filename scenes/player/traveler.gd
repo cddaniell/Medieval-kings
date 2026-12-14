@@ -7,6 +7,14 @@ const CAST := [
 	preload("res://assets/characters/ines.glb"),preload("res://assets/characters/tome.glb"),
 	preload("res://assets/characters/beatriz.glb"),preload("res://assets/characters/gil.glb")
 ]
+# All eight uniforms bind to the same 17 local bones as the civilian.
+static var uniforms := {}
+var face_other := 0
+var identity := -1
+var colours := 0
+var civilian: Mesh
+var ensign: MeshInstance3D
+static var standards := {}
 var rig: Skeleton3D
 var joints := {}
 var pack: MeshInstance3D
@@ -34,6 +42,7 @@ static var bundle: ArrayMesh
 static var cloth: ShaderMaterial
 
 func _init(id := -1) -> void:
+	identity = id
 	founder = id<0
 	breath = id*1.86
 	gait.phase = fposmod(id*0.317+0.27,1.0) if id>=0 else 0.27
@@ -47,6 +56,7 @@ func _init(id := -1) -> void:
 		cloth.shader = preload("res://shaders/materials/cloth.gdshader")
 		cloth.set_shader_parameter("weave",preload("res://assets/characters/weave.png"))
 	skin = rig.get_child(0)
+	civilian = skin.mesh
 	skin.material_override = cloth
 	if not bundle:
 		var g := Geometry.new()
@@ -62,6 +72,51 @@ func _init(id := -1) -> void:
 
 # Keep the simulation and walk phase active while somebody crosses the lens.
 # Share the opaque material outside this narrow band.
+# The standard is worn on the back. Its attachment follows the gait,
+# while the cloth shader displaces only the free edge of the pennant.
+func standard(leading: bool) -> void:
+	if not leading:
+		if ensign: ensign.visible = false
+		return
+	if not ensign:
+		ensign = MeshInstance3D.new()
+		body.add_child(ensign)
+	if not standards.has(colours):
+		var g := Craft.new()
+		g.pole(Vector3(0,1.13,0),0.029,0.022,2.37,Craft.BEAM)
+		g.pole(Vector3.UP*2.32,0.061,0.0,0.19,Craft.GOLD)
+		g.beam(Vector3(0,2.2,-0.47),Vector3(0,2.2,0.47),0.047,Craft.OAK)
+		for i in 12:
+			var a := i/12.0
+			var b := (i+1)/12.0
+			var col := Craft.GOLD if i in [0,5,6,11] else (Craft.WINE if colours==1 else Color("214798"))
+			col.a = 0.67
+			var left := Vector3(0.05*sin(a*TAU),2.19,(a-0.5)*0.86)
+			var right := Vector3(0.05*sin(b*TAU),2.19,(b-0.5)*0.86)
+			g.quad(left,right,right-Vector3.UP*(1.11-0.69*absf(b-0.5)),left-Vector3.UP*(1.11-0.69*absf(a-0.5)),col)
+		standards[colours] = g.mesh()
+	ensign.mesh = standards[colours]
+	ensign.visible = true
+
+func dress(side: int) -> void:
+	if founder or colours==side: return
+	colours = side
+	body.position = Vector3.ZERO
+	if not side:
+		skin.mesh = civilian
+		return
+	var name_key := "levy%d"%(identity%6) if side==1 else "guard%d"%(identity%2)
+	if not uniforms.has(name_key):
+		var outfit: Node3D = load("res://assets/characters/"+name_key+".glb").instantiate()
+		var bones: Skeleton3D = outfit.find_children("*","Skeleton3D",true,false)[0]
+		var garment: MeshInstance3D = bones.get_child(0)
+		assert(garment.skin.get_bind_count()==skin.skin.get_bind_count())
+		for index in garment.skin.get_bind_count():
+			assert(garment.skin.get_bind_name(index)==skin.skin.get_bind_name(index))
+		uniforms[name_key] = garment.mesh
+		outfit.free()
+	skin.mesh = uniforms[name_key]
+
 func carry(cargo: Dictionary) -> void:
 	pack.visible = not cargo.is_empty()
 	if not pack.visible: return
@@ -131,8 +186,8 @@ func reset_motion(yaw: float) -> void:
 func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	var pace := velocity.length()
 	var yaw_error := 0.0
-	if pace>0.045:
-		yaw_error = angle_difference(rotation.y,atan2(-velocity.x,-velocity.y))
+	if pace>0.045 or face_other!=0:
+		yaw_error = angle_difference(rotation.y,PI*0.5*face_other if face_other!=0 else atan2(-velocity.x,-velocity.y))
 		rotation.y += clampf(yaw_error*(1.0-exp(-dt*15.5)),-dt*10.3,dt*10.3)
 	gait.advance(pace/body.scale.x,dt,jumping,yaw_error)
 	var blend := 1.0-exp(-dt*7.5)
@@ -171,6 +226,9 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 		pose("Satchel",-0.05-0.16*maxf(0.0,-twist)-0.13*run-0.21*air+0.084*gait.braking,0.056*weight*sin(cycle-0.6),-0.053*twist)
 		pose("Mantle",cape+0.049*cos(cycle*2.0)*weight,gait.turn*0.27-twist*0.047,0.023*sin(breath*1.84))
 		pose("Hem",hem+0.047*sin(breath*2.6)+0.082*weight*cos(cycle*2.0-1.3),-twist*0.065,0.06*gait.turn)
+	if ensign and ensign.visible:
+		ensign.position = Vector3(-0.102,1.054,0.191+lean*0.17)
+		ensign.rotation = Vector3(0.12+twist*0.027,0.35+0.13*twist,0.022*inhale)
 	pack.position = Vector3(0,1.11+0.014*inhale,-0.376-0.08*lean)
 	for i in 2:
 		gait.solve(rig,joints,hips,body.position,i)

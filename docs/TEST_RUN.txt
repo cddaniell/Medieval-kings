@@ -45,13 +45,13 @@ Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "br
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
-10 moradores / média em 50 ticks (µs): 25.3
-50 moradores / média em 50 ticks (µs): 71.06
-100 moradores / média em 50 ticks (µs): 136.14
-500 moradores / média em 50 ticks (µs): 667.66
-1000 moradores / média em 50 ticks (µs): 1340.6
-5000 moradores / média em 50 ticks (µs): 6824.96
-10000 moradores / média em 50 ticks (µs): 15909.82
+10 moradores / média em 50 ticks (µs): 19.72
+50 moradores / média em 50 ticks (µs): 71.36
+100 moradores / média em 50 ticks (µs): 154.18
+500 moradores / média em 50 ticks (µs): 676.0
+1000 moradores / média em 50 ticks (µs): 1365.6
+5000 moradores / média em 50 ticks (µs): 6945.16
+10000 moradores / média em 50 ticks (µs): 14630.2
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • limites de imigração, projetos e índices inválidos
@@ -70,6 +70,15 @@ Marcha, recarga, desfecho, paz e retorno • Paz • reparação de 80 cobres
 Marcha, recarga, desfecho, paz e retorno • Cessão de Passo dos Amieiros
 Seis perfis • modo pacífico e iniciativa rival OK
 OK • confronto, retirada, devolução de controle e apoio de aliado
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK muro, encaixe, curva, portão, acesso, saldo, arquivo e remoção
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK cidadela 8 trechos, saldo, 12 convocados, passagem e cessão
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK interface de muralha, mapa, 6 uniformes, campanha, cessão, desmobilização e recarga
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • confirmação e armistício durante conflito
@@ -98,38 +107,3 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 19 Transporte
 20 Rota
 21 Recuperação
-
-Teste adicional de política regional, 20 sementes por perfil
-Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-
-Pacífico | 20 | 20 | 20 | 0 | 0 | 0.00 | 0.00 | 21.70
-Fácil | 20 | 20 | 20 | 6 | 0 | 0.00 | 14.02 | 21.48
-Normal | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 23.47
-Difícil | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 27.52
-Muito difícil | 20 | 20 | 20 | 19 | 0 | 0.00 | 14.02 | 27.07
-Personalizado | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 27.15
-
-Pacotes x86-64, códigos de saída
-Linux sem interface 0
-Linux Xvfb 0
-Wine sem interface 0
-Wine Xvfb 0
-
-Auditoria de fauna em Blender 4.3.2 e Godot 4.7.2
-Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
-
-OK • 16 poses de 110 partes
-Courser 0 []
-Ewe 0 []
-Goat 0 []
-Buck 0 []
-Sow 0 []
-Cow 0 []
-Hound 0 []
-Cat 0 []
-Hare 0 []
-Hen 0 []
-Mallard 0 []
-Goose 0 []
-Swallow 0 []
-Poses checked 16 detached clusters 0

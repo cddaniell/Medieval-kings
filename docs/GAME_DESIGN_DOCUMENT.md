@@ -27,3 +27,7 @@ Os 15 tipos iniciais têm custo e efeito definidos em Catalog, além do caminho.
 ## Visita da versão The Living Valley
 
 O botão de demonstração cria uma segunda entrada na mesma campanha. O jogador encontra cinco moradias concluídas, 28 pessoas e seis postos ocupados. Pode comparar a produção do moinho e da padaria, vender excedentes e decidir como ampliar a aldeia. As regras de consumo, construção e vitória continuam as mesmas. F2 permite observar a rotina sem os painéis. A aparência das estações acompanha o calendário da partida.
+
+## Novas decisões da cidadela
+
+As ligações entre muralhas custam madeira e pedra que poderiam erguer moradias ou oficinas. As alturas alteram o custo e a silhueta. Uma entrada pode ser aberta a pé ou pela vista de construção. O fechamento exige que os moradores continuem conseguindo chegar ao trabalho. O mapa alterna a vista do território com as obrigações do governo. Uma ocupação custa manutenção e a paz transfere o título somente se esse tiver sido o objetivo da expedição. A companhia volta a fazer parte da força de trabalho após o regresso.

@@ -75,3 +75,21 @@ Execute `godot --headless -s tests/rivals.gd`. Cada caso usa 9.600 passos de 0,2
 | Personalizado | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 27.15 |
 
 Na primeira rodada houve 20 declarações em todos os perfis com conflito. Após a revisão, a alternativa comercial e a necessidade projetada de reservas influenciaram a decisão. A amostra revela baixa diferenciação em vários perfis. A duração de 14,02 horas foi a mesma nas campanhas encerradas porque o alvo, a distância e a ausência de defesa eram constantes. Este protocolo não mede chance de vitória, desempenho de renderização ou equilíbrio em cenários diferentes.
+
+## Rodada 0.4.0 em 14 de dezembro de 2026
+
+O Godot 4.7.2 importou uma cópia limpa no Linux. O teste `tests/logic.gd` mediu estes tempos médios de lógica em 50 passos. A entrada de dez mil pessoas é sintética. Os resultados não medem FPS ou a capacidade da campanha com esses grupos.
+
+| Habitantes lógicos | µs por passo |
+|---:|---:|
+| 10 | 19,72 |
+| 50 | 71,36 |
+| 100 | 154,18 |
+| 500 | 676,00 |
+| 1.000 | 1.365,60 |
+| 5.000 | 6.945,16 |
+| 10.000 | 14.630,20 |
+
+O protagonista usa 33.612 triângulos no modelo de maior detalhe. As seis aparências civis usam de 13.712 a 17.512, e os trajes de marcha de 15.380 a 16.564. A combinação do uniforme com o esqueleto existente evita sobrepor duas malhas corporais. O portão requer objetos móveis adicionais. As seções estáticas de alvenaria são agrupadas por trecho, com alcance de desenho de 340 m. Confirmar o traçado faz uma busca por destino ativo e abrir o portão reconstrói a grade. Ambas as operações merecem medição em perímetros muito extensos.
+
+As capturas usam Mesa llvmpipe sobre Xvfb e um relógio fixo. Todas as metas de hardware do documento mestre continuam sem validação em máquinas de referência.

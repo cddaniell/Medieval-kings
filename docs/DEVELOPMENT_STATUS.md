@@ -1,22 +1,45 @@
-# Kings Medieval 0.3.0 • Da aldeia à coroa
+# Kings Medieval 0.4.0 • A cidadela do vale
 
 Edição de desenvolvimento para um jogador, offline, em português brasileiro. Godot 4.7.2 com Compatibility. Verificação em 14 de dezembro de 2026.
+
+## Novidades jogáveis
+
+- **A cidadela do vale** abre uma campanha de demonstração no dia 7, com 38 moradores nesta semente. A simulação desenvolve a vila, acumula materiais e paga 117 pedras e 65 madeiras em oito trechos. Os três portões podem ser operados pelo traçado ou a pé.
+- **B → Muralhas** oferece encaixe, cinco opções de curva incluindo a reta, três alturas, torre, portão, previsão de custo e remoção do último trecho. O desnível do solo é acompanhado por módulos escalonados. Cada trecho é construído imediatamente. Portões fechados afetam rotas.
+- **M** mostra o mapa político ilustrado. Seleção por área, diplomacia, aliados, convocação, marcha, ocupação e título utilizam o mesmo estado do conselho. A interface permite avançar horas enquanto a partida está pausada.
+- Civil e convocado compartilham esqueleto. Seis trajes do vale e dois da guarda. O comandante aparece montado a partir de seis convocados. A apresentação rival usa uma montaria em disputas com quatro ou mais guardas. A presença visual do cavalo não altera o resultado.
 
 ## O que já é jogável
 
 - O Vale do Trigo continua com mapa de cerca de 1 km², dez fundadores, meta de 50 pessoas, 15 construções e caminho de terra. É possível caminhar, correr, saltar, trocar de câmera, atribuir ofícios, seguir entregas, negociar, salvar e recarregar.
-- A Carta dos Amieiros acrescenta três domínios. O Passo é visitável a leste da ponte. Brumal e Fontel têm simulação agregada e relações comerciais. O mapa do conselho é esquemático. O título dos Amieiros libera construção no entorno do posto. A compra da Margem Leste por 500 cobres continua separada.
+- A Carta dos Amieiros acrescenta três domínios. O Passo é visitável a leste da ponte. Brumal e Fontel têm simulação agregada e relações comerciais. O minimapa do conselho é esquemático. O título dos Amieiros libera construção no entorno do posto. A compra da Margem Leste por 500 cobres continua separada.
 - Pacífico, Fácil, Normal, Difícil, Muito difícil e Personalizado. Perfis locais, agressividade, frequência, risco, pressão, memória, paciência e planejamento. A política pode mudar durante a partida. Pacífico pede confirmação ao desmobilizar ou encerrar uma guerra.
 - Trânsito, proteção com tributo temporário, união aduaneira bilateral, compra parcelada com garantia integral e pacto defensivo. Cartas, resposta ou contraproposta, recusa, validade, estoque na assinatura, entregas diárias, atraso e ruptura. A escassez altera pedágios. Fontel e Brumal podem firmar contratos de trigo.
 - Uma companhia, comandante escolhido entre os livres, remuneração individual, alimentação, deslocamento, pausa da marcha, encontro, disputa, retirada, controle provisório, paz e retorno. A força rival depende de recursos próprios. A cessão depende do objetivo e do desfecho. Há opções de tributo e passagem. Governo local com escolha de política, administrador, lealdade e perda de domínio.
 - Missão opcional O pão de amanhã. É possível rastrear o insumo faltante, atribuir um moleiro, importar pão e observar a retomada. Reservas, lotes em processamento e remessas têm contagens separadas.
 - Uma prévia de obra testa acesso às portas, mostra saldo e desnível e revalida no clique. Obras podem ser canceladas. Lotes reservados voltam ao estoque, viajantes retornam com a carga e materiais incorporados se perdem. Prédios concluídos só podem ser demolidos quando as proteções permitem.
 - A pelagem da vaca, do gato, do cão e do cervo é pintada na pele. Há variação de gestos de trabalho, cargas visíveis, cestos conforme o pão, nova acomodação dos pés e transferência de peso ao frear. O remapeamento de teclas está nas configurações.
-- A demonstração e a missão compartilham quatro espaços próprios. Continuar usa o horário do arquivo válido selecionado. A versão 0.3 lê o formato legado e grava o formato 2.
+- A demonstração e a missão compartilham quatro espaços próprios. Continuar usa o horário do arquivo válido selecionado. A versão 0.4 lê os formatos 1 e 2 e grava o formato 3.
 
-## Evidências desta entrega
+## Verificações da versão 0.4.0
 
-Uma cópia exportada do índice do Git, sem cache do editor, foi importada e passou pelos dez programas de teste em tools/check.sh. TEST_RUN.txt preserva a saída. Os testes de lógica e de cliques verificam regras específicas e fluxos de interface.
+A importação de uma cópia limpa pelo Godot 4.7.2 concluiu sem falhas de importação. Os 13 programas em `tools/check.sh` passaram. A saída está em `docs/TEST_RUN.txt`. As verificações desta rodada incluem as seguintes.
+
+| Cenário | Resultado observado |
+|---|---|
+| Muralhas | Custo, curva, encaixe, bloqueio de casa, acesso, rejeição de fechamento sem saída, passagem central e recuperação parcial após remoção |
+| Portões | Fechamento negado com jogador no meio, estado fechado persistido, abertura e operação pelos controles do editor |
+| Cidadela | Oito trechos pagos. Geração de 50 destinos acessíveis distintos. Doze convocados de fato atravessaram, chegaram a posições distintas, venceram a disputa simulada e retornaram |
+| Mapa | Seleção dos três vizinhos, convocação de seis moradores, confirmação, marcha, ocupação temporária, cessão e recarga. Os seis trajes civis foram restabelecidos |
+| Campanha | A simulação de referência alcançou a meta de 50 habitantes. O teste de até dez mil habitantes mediu apenas lógica |
+| Imagem | Cenas de estúdio, prévia, abertura, portão fechado, mapa e mudança de domínio conferidos em capturas. Clipe de 480 quadros com simulação acelerada em alguns trechos, câmera de apresentação e música mixada |
+| Pacotes | Windows x86-64 sob Wine e Linux x86-64 iniciaram com e sem interface. A tela virtual usou Mesa llvmpipe. Windows nativo e GPUs de referência continuam pendentes |
+
+No executável Linux, o encerramento imposto pelo motor com `--quit-after 12` e áudio Dummy reproduziu um aviso de oito objetos e quatro recursos retidos. O registro detalhado apontou as duas faixas Ogg e suas estruturas de reprodução. O fechamento normal via mensagem de janela, que para os canais antes de sair, retornou código zero sem esse aviso. O encerramento automático do motor continua sendo uma limitação dos testes. O driver virtual Linux não ofereceu controle da sincronização vertical e o Wine indicou ausência de nível de branco SDR.
+
+## Evidências da versão 0.3
+
+O registro anterior, disponível na versão v0.3.0 do Git, cobria dez programas de teste. Os testes de lógica e de cliques verificam regras específicas e fluxos de interface.
 
 | Verificação | Resultado observado |
 |---|---|
@@ -33,9 +56,12 @@ A tela virtual Xvfb usou Mesa llvmpipe. O driver Linux informou ausência de con
 
 ## Limites da versão
 
+- O mapa político é uma representação regional. Não se pode editar o relevo, caminhar sobre as muralhas nem organizar um cerco. A altura ajusta a arquitetura. A disputa é estratégica e a movimentação em cena representa o encontro. Não há combate individual jogável. As forças distantes são representadas no Passo e no mapa.
+- A troca dos trajes e a entrada na sela são imediatas. Pode haver interseções em movimento, sobretudo no acesso à ponte, em grupos grandes e nas mãos do cavaleiro. Os cavalos voltam ao pasto ao fim do serviço. Só os moradores locais usam a navegação pela grade. A representação de uma coluna rival em trânsito é aproximada.
+
 - Os perfis usam heurísticas. O teste de oito dias com vinte sementes por perfil mostra pouca separação entre Normal e Difícil neste cenário. Só uma companhia e uma disputa simultânea. O comandante identifica a liderança sem habilidades individuais próprias. A representação local de grupos é simplificada. Sem divisão de exércitos, cerco detalhado, baixas permanentes, prisioneiros ou administração de capitais alternativas.
 - O pedido de passagem altera a circulação comercial. A caminhada do jogador pela ponte continua livre. Há três domínios definidos e novos postos evitam sobrepor edifícios preexistentes. Não há outras cidades 3D, diplomacia multilateral geral, direitos militares separados, linhagens, casamentos, sucessão, impostos por classe ou economia doméstica completa.
-- Não há reassentamento, remoção de pontes concluídas, traçado curvo, zonas ou colisão perfeita de todos os adereços. A simulação agrícola e as estações continuam simplificadas. Animais são ambientação. Faltam pecuária econômica, montaria, interiores, clima completo e pesquisa histórica ampliada.
+- Não há reassentamento, remoção de pontes concluídas, estradas curvas, zonas ou colisão perfeita de todos os adereços. A simulação agrícola e as estações continuam simplificadas. Animais são ambientação. Faltam pecuária econômica, montaria controlada pelo jogador, interiores, clima completo e pesquisa histórica ampliada.
 - A população da campanha continua limitada a 50. Testes até dez mil medem somente lógica. A grade inteira permanece em memória. A validação de trajetos pode ficar cara com muitos edifícios. Restam testes de falha abrupta, monitores, som em equipamento físico e hardware de referência. Pacotes portáteis de desenvolvimento sem assinatura.
 
 ## Três próximas prioridades

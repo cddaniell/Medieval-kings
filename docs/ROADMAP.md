@@ -16,3 +16,9 @@
 ## Próxima iteração
 
 Diversificar a resposta de Brumal, comparar crises com e sem contratos agrícolas e acompanhar a passagem de serviço para a profissão anterior. Em seguida, medir a câmera sobre uma vila com 50 pessoas e 100 construções durante uma estação inteira. Registrar percentis de quadro e de busca de rota, memória residente e duração de gravação. Usar os resultados para dimensionar a fila de navegação e definir o próximo limite de população.
+
+## Depois da cidadela
+
+1. Exercitar colunas grandes em caminhos estreitos. Interpolar a entrada e a saída da sela e revisar o contato entre mãos e arreios.
+2. Medir o custo de recalcular caminhos ao abrir portões em povoamentos com muitas estruturas. Testar remoção de trechos intermediários e construção por trabalhadores.
+3. Ampliar a representação das demais regiões e testar rotas, negociação e mudança de governo em campanhas com várias décadas.
