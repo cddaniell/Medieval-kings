@@ -35,6 +35,17 @@ static func tick(s: Dictionary, c: Dictionary, routes: Routes, dt: float) -> voi
 	if c.timer>0:
 		c.timer -= dt
 		return
+	if c.task=="return":
+		if not advance(c,routes,dt): return
+		for key in c.cargo:
+			if c.cargo[key]+s.stock[key]>Ledger.capacity(s,key):
+				c.state = "Depósito cheio"
+				c.timer = 1.0
+				return
+		Ledger.move(c.cargo,s.stock,c.cargo.duplicate())
+		c.cargo = {}
+		go(c,Catalog.HUB,"idle","Livre")
+		return
 	if c.job<0:
 		if c.task=="idle" or advance(c,routes,dt):
 			var night: bool = s.hour<6 or s.hour>20

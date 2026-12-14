@@ -225,6 +225,14 @@ func decorate() -> void:
 	g.spawn(self)
 
 func sync(buildings: Array) -> void:
+	if buildings.size()<structures.size():
+		# Stable simulation IDs survive removal. Discard all linked visual effects together.
+		for model in structures.values(): model.queue_free()
+		structures.clear()
+		wheels.clear()
+		embers.hearths.clear()
+		clearings.clear()
+		refresh()
 	fauna.buildings = buildings
 	if buildings.size()!=structures.size(): ground.set_buildings(buildings)
 	for b in buildings:

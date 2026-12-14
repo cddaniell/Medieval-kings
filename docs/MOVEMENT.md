@@ -33,3 +33,9 @@ O vídeo de 21 segundos é reconstruído por `tools/reel.sh` em Linux com Godot,
 ## Limites
 
 A animação é procedural. A posição dos pés usa a função de altura do mapa e pode apresentar pequenos deslizamentos em giros rápidos, mudanças de inclinação e bordas da ponte. Não há simulação física completa de tecidos, captura de movimento ou colisão detalhada de mãos com equipamentos. Os gestos de trabalho são genéricos. Os moradores ainda podem se cruzar. A fauna é uma camada visual com trajetos locais. Os estados de pose transitórios são reconstruídos ao carregar uma partida.
+
+## Revisão 0.3
+
+A acomodação dos pés dura de 350 a 480 ms conforme a corrida acumulada. A bacia transfere peso para o pé de apoio e a segunda aproximação começa após 45% desse período. Braços e cabeça acompanham ritmos específicos de trabalho. Os volumes distinguem madeira, tábuas, pão, pedra, trigo e farinha. A condição de parada, a meia-volta, o pouso e os apoios são exercitados pelo teste de movimento com passos fixos.
+
+Movimento.mp4 combina o percurso lateral da versão 0.2 e uma nova captura em 0.3, além da aproximação da padaria e do acompanhamento do moleiro. A fase de movimento e a câmera têm pequenas diferenças entre tomadas. Vale.mp4 usa câmera de apresentação a 30 passos por segundo, com corte para uma companhia já em marcha. O áudio foi mixado com os sons originais do projeto. Conselho.mp4 monta capturas da interface de duas campanhas em sequência e da missão do pão. Esses vídeos não medem a taxa de quadros em tempo real.

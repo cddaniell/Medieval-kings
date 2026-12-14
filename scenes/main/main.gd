@@ -2,6 +2,7 @@ extends Node3D
 var closing := false
 var started := Time.get_ticks_msec()
 var valley := Valley.new()
+var delegation := preload("res://scenes/world/delegation.gd").new()
 var camera := ViewRig.new()
 var sim := Settlement.new()
 var sound := Soundscape.new()
@@ -25,6 +26,7 @@ var rotation_time := 0.0
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	add_child(valley)
+	add_child(delegation)
 	add_child(camera)
 	camera.landscape = valley
 	add_child(hero)
@@ -39,6 +41,7 @@ func _ready() -> void:
 	add_child(layer)
 	layer.add_child(ui)
 	ui.prefs = profile.values
+	ui.bindings = camera.bindings
 	profile.apply(valley)
 	bind_sim()
 	ui.has_save = Archive.latest()!=""
@@ -54,7 +57,7 @@ func bind_sim() -> void:
 	sync()
 
 func sync() -> void:
-	valley.sync(sim.s.buildings)
+	valley.sync(sim.sites())
 	while crowd.size()<sim.s.people.size():
 		var c := Traveler.new(crowd.size())
 		crowd.append(c)
@@ -63,6 +66,7 @@ func sync() -> void:
 		c.last_pose = sim.s.people[crowd.size()-1].pos
 
 func start(data: Dictionary = {}) -> void:
+	delegation.reset()
 	for model in valley.structures.values(): model.queue_free()
 	valley.structures.clear()
 	valley.clearings.clear()
@@ -74,12 +78,20 @@ func start(data: Dictionary = {}) -> void:
 	crowd.clear()
 	sim = Settlement.new(data)
 	bind_sim()
+	ui.council = Hud.Council.new()
+	ui.tracking = -1
 	ui.playing = true
 	ui.person = 0
 	ui.selection = -1
 	ui.speed = 1
 	camera.overhead = false
 	camera.jump = 0
+	camera.altitude = 30.0
+	camera.distance = 3.88
+	camera.pitch = 0.065
+	near_id = -1
+	ui.hint = ""
+	ui.debug = ""
 	camera.velocity = Vector2.ZERO
 	hero.reset_motion(sim.s.yaw)
 	camera.vy = 0
@@ -87,16 +99,24 @@ func start(data: Dictionary = {}) -> void:
 	camera.follow(sim,hero,0,true)
 	accumulator = 0
 	auto_timer = 0
+	auto_index = Archive.next_auto("demo_" if sim.s.get("demo",false) else "")
 	change("")
 	ui.toast("Vale do Trigo   •   Dia %d"%sim.s.day)
 
 func change(page: String) -> void:
+	ui.listening = -1
 	ui.screen = page
+	ui.buttons.clear()
 	ui.hide_interface = false
 	ui.page = 0
 	ui.job_page = 0
 	dragging = false
+	if page=="council":
+		sim.open_council(ui.level)
+		ui.council.confirm = ""
+		ui.council.feedback = ""
 	if page=="title":
+		delegation.reset()
 		ui.playing = false
 		ui.has_save = Archive.latest()!=""
 		hero.visible = false
@@ -104,9 +124,12 @@ func change(page: String) -> void:
 	if page=="load":
 		ui.slots.clear()
 		for key in ["manual","rapido","auto","auto2"]:
-			var data := Archive.restore(key)
+			var slot: String = ("demo_" if ui.load_demo else "")+key
+			var info := Archive.resolve(slot)
+			var data: Dictionary = info.data
 			var label: String = {"rapido":"Rápido","auto":"Automático I","auto2":"Automático II","manual":"Manual"}[key]
-			ui.slots[key] = "" if data.is_empty() else "%s    •    Vale do Trigo    •    Dia %d    •    %d moradores    •    %d min"%[label,data.day,data.people.size(),data.played/60.0]
+			if info.suffix: label += " (cópia)"
+			ui.slots[slot] = "" if data.is_empty() else "%s    •    Vale do Trigo    •    Dia %d    •    %d moradores    •    %d min"%[label,data.day,data.people.size(),data.played/60.0]
 	if page=="build":
 		if not camera.overhead and sim.s.player.distance_to(Vector2(1,11))<4: camera.focus = Vector2(-11,6)
 		camera.overhead = true
@@ -130,6 +153,9 @@ func update_plan(point: Vector2) -> void:
 	preview.position = Land.at(target)
 	preview.rotation.y = angle
 	if ui.kind=="bridge": preview.position.y = 0
+	ui.slope = 0.0
+	for d in [Vector2.UP,Vector2.RIGHT,Vector2.DOWN,Vector2.LEFT]:
+		ui.slope = maxf(ui.slope,absf(Land.height(target+d*float(Catalog.ITEMS[ui.kind][1]))-Land.height(target)))
 	ui.reason = sim.validate(ui.kind,target,angle)
 	tint.albedo_color = Color("70c37f73") if ui.reason=="" else Color("e9756388")
 	ui.footprint.clear()
@@ -144,34 +170,70 @@ func update_plan(point: Vector2) -> void:
 
 func save(slot: String) -> void:
 	var t := Time.get_ticks_msec()
+	if sim.s.get("demo",false) and slot in ["auto","auto2","rapido","manual"]: slot = "demo_"+slot
 	var ok := Archive.save(slot,sim.s)
 	profile.save_ms = Time.get_ticks_msec()-t
 	ui.toast("Partida salva   •   Dia %d"%sim.s.day if ok else "Não foi possível salvar.")
 
 func restore(slot: String) -> void:
 	var t := Time.get_ticks_msec()
-	var data := Archive.restore(slot)
+	var info := Archive.resolve(slot)
+	var data: Dictionary = info.data
 	if data.is_empty():
 		ui.toast("Partida inválida ou ausente.")
 		return
 	start(data)
+	if info.suffix: ui.toast("Partida recuperada da cópia "+info.suffix)
 	profile.load_ms = Time.get_ticks_msec()-t
 
 func act(action: String) -> void:
 	var value := action.get_slice("/",1)
 	var result := ""
 	match action.get_slice("/",0):
-		"new": start()
+		"listen": ui.listening = value.to_int()
+		"defaults": result = camera.bindings.store_keys({})
+		"level": ui.level = value.to_int()
+		"new":
+			start()
+			sim.open_council(ui.level)
+		"d":
+			if ui.screen=="council": ui.council.feedback = ui.council.act(self,value)
+		"bread_demo":
+			var data := Settlement.Food.exercise()
+			if data:
+				start(data)
+				change("bread")
+		"remove_ok":
+			result = sim.remove_site(ui.selection)
+			if not result:
+				ui.selection = -1
+				change("")
+		"follow":
+			ui.tracking = value.to_int()
+			camera.overhead = true
+			change("")
 		"demo":
 			var demo := preload("res://systems/simulation/showcase.gd").village()
 			if demo.is_empty(): ui.toast("A vila não pôde ser preparada.")
-			else: start(demo)
+			else:
+				demo.demo = true
+				start(demo)
+		"load":
+			ui.load_demo = ui.playing and sim.s.get("demo",false)
+			change("load")
+		"switch_slots":
+			ui.load_demo = not ui.load_demo
+			change("load")
 		"continue": restore(Archive.latest())
 		"restore": restore(value)
 		"save": save("manual")
 		"quit": close_game()
 		"back":
-			if not ui.playing: change("title")
+			if ui.screen=="keys": change("settings")
+			elif ui.screen=="council" and ui.council.confirm: ui.council.confirm = ""
+			elif ui.screen=="council": change("realm")
+			elif ui.screen=="remove": change("inspect")
+			elif not ui.playing: change("title")
 			elif ui.screen in ["load","confirm","settings","help"]: change("pause")
 			else: change("")
 		"view":
@@ -190,6 +252,7 @@ func act(action: String) -> void:
 			if not result: result = "Trabalho atualizado."
 		"buy","sell":
 			result = Ledger.trade(sim.s,value,action.begins_with("buy"))
+			if value=="pão": Settlement.Food.update(sim)
 			if sim.s.sales==1 and action.begins_with("sell") and result=="Venda concluída.":
 				sim.record("Primeira exportação de "+value+".")
 		"expand": result = sim.expand()
@@ -209,9 +272,17 @@ func select_world(p: Vector2) -> void:
 			change("inspect")
 			ui.toast("Materiais reservados. Obra iniciada.")
 		return
+	if sim.s.has("council"):
+		for post in sim.s.council.posts:
+			if camera.cursor(p).distance_to(post.pos)<float(Catalog.ITEMS[post.kind][1]):
+				ui.council.id = 0
+				ui.council.tab = 0
+				change("council")
+				return
 	var best := 85.0
 	var found := -1
 	for b in sim.s.buildings:
+		if b.progress<0: continue
 		var midpoint: Vector3 = Land.at(b.pos)+Vector3.UP*(0 if b.kind in ["road","bridge"] else 1.6)
 		if camera.is_position_behind(midpoint): continue
 		var delta := camera.unproject_position(midpoint).distance_to(p)
@@ -226,11 +297,18 @@ func _input(event: InputEvent) -> void:
 		var action := ui.clicked(event.position)
 		if action: act(action)
 		elif camera.overhead and ui.screen in ["","inspect","build"] and event.position.y>64 and event.position.y<ui.size.y-67:
-			if ui.screen=="build" and (event.position.x<310 or (event.position.x>ui.size.x-400 and event.position.y<270)): return
+			if ui.screen=="build" and (event.position.x<310 or (event.position.x>ui.size.x-400 and event.position.y<315)): return
 			select_world(event.position)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if ui.screen=="keys" and ui.listening>=0:
+			ui.toast(camera.bindings.remap(Bindings.KEYS[ui.listening],event.keycode))
+			ui.listening = -1
+			return
 		var key: Key = camera.bindings.command(event.keycode)
+		if key==KEY_Q and ui.screen=="" and ui.tracking>=0:
+			ui.tracking = -1
+			return
 		if key in [KEY_ESCAPE,KEY_Q] and ui.screen!="title":
 			if ui.screen!="": act("back")
 			elif key==KEY_ESCAPE: change("pause")
@@ -243,7 +321,7 @@ func _input(event: InputEvent) -> void:
 			profile.shown = not profile.shown
 			RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),profile.shown)
 		var keys := {KEY_P:"people",KEY_T:"trade",KEY_I:"stock",KEY_K:"realm",KEY_B:"build"}
-		if keys.has(key) and ui.screen not in ["pause","confirm","settings","load","help"]:
+		if keys.has(key) and ui.screen not in ["pause","confirm","settings","load","help","keys"]:
 			change("" if ui.screen==keys[key] else keys[key])
 			return
 		if not ui.screen in ["","inspect","build"]: return
@@ -254,7 +332,12 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE:
 				if camera.jump==0 and not camera.overhead: camera.vy = 6.3
 			KEY_E,KEY_F:
-				if near_id>=0 and not camera.overhead:
+				if sim.s.player.distance_to(Vector2(64,-14))<12:
+					sim.open_council(ui.level)
+					ui.council.id = 0
+					ui.council.tab = 1
+					change("council")
+				elif near_id>=0 and not camera.overhead:
 					ui.selection = near_id
 					camera.overhead = true
 					change("inspect")
@@ -293,6 +376,11 @@ func villagers(dt: float) -> int:
 	for c in sim.s.people:
 		var model := crowd[c.id]
 		var spot := clearance(c,dt,model)
+		if c.task=="levy" and sim.s.council.army.size()>1:
+			var rank: int = sim.s.council.army.find(c.id)
+			var spread := Vector2((rank%3)-1,0.9*floori(rank/3.0)-0.7)
+			if absf(spot.x-Land.RIVER)<11: spread = Vector2(rank*0.85,0.48*(rank%2))
+			if rank<10 and (c.pos!=c.target or c.target==Catalog.HUB) and not sim.routes.blocked(spot+spread): spot += spread
 		var goal := Land.floor_at(spot,sim.routes.bridges)
 		var dist := camera.position.distance_to(goal)
 		var returning := not model.visible
@@ -310,7 +398,11 @@ func villagers(dt: float) -> int:
 		model.frame_visibility(camera.position,hero.position,not camera.overhead and hero.visible)
 		if dist<120:
 			model.task = c.task
-			model.pack.visible = not c.cargo.is_empty()
+			model.trade = sim.s.buildings[c.job].kind if c.job>=0 else ""
+			model.carry(c.cargo)
+			if c.task=="work" or c.task=="build":
+				var delta: Vector2 = sim.s.buildings[c.job].pos-c.pos
+				model.rotation.y = lerp_angle(model.rotation.y,atan2(-delta.x,-delta.y),1.0-exp(-dt*6.0))
 			model.interval += dt
 			if dist<40 or (Engine.get_process_frames()+c.id)%4==0:
 				var here := Vector2(model.position.x,model.position.z)
@@ -360,22 +452,34 @@ func _process(delta: float) -> void:
 		valley.contacts.update(hero,crowd,valley.fauna.flock,camera.position)
 		return
 	if not ui.screen in ["","build","inspect"]: return
-	sim.s.played += dt
-	auto_timer += dt
+	var active := delta if delta<2.0 else 0.0
+	sim.s.played += active
+	auto_timer += active
 	if profile.values.auto>0 and auto_timer>=profile.values.auto*60:
 		save(["auto","auto2"][auto_index])
 		auto_index = 1-auto_index
 		auto_timer = 0
-	accumulator += minf(delta,0.5)*ui.speed
+	accumulator += minf(active,0.5)*ui.speed
 	if accumulator>=0.2:
 		while accumulator>=0.2:
 			sim.tick(0.2)
 			accumulator -= 0.2
-		valley.sync(sim.s.buildings)
+		valley.sync(sim.sites())
 		valley.sun(sim.s.hour)
 	camera.move(sim,hero,dt,true)
+	if ui.tracking>=0 and camera.overhead: camera.focus = sim.s.people[ui.tracking].pos
 	sound.update(hero.gait.strike,hero.gait.running,sim.routes.on_road(sim.s.player),sim.s.hour)
 	camera.follow(sim,hero,dt)
+	if ui.tracking>=0:
+		var followed: Dictionary = sim.s.people[ui.tracking]
+		ui.itinerary.clear()
+		ui.following = followed.name+"  •  "+followed.state
+		if followed.cargo: ui.following += "  ×"+str(followed.cargo.values()[0])
+		if camera.overhead:
+			ui.itinerary.append(camera.unproject_position(Land.at(followed.pos)))
+			for i in range(followed.step,followed.route.size()):
+				var step := Land.floor_at(followed.route[i],sim.routes.bridges)
+				if not camera.is_position_behind(step): ui.itinerary.append(camera.unproject_position(step))
 	valley.stream(camera.focus)
 	if ui.screen=="build":
 		if camera.bindings.held(KEY_R) and ui.kind!="bridge":
@@ -387,11 +491,14 @@ func _process(delta: float) -> void:
 	ui.hint = ""
 	var nearest := 2.45
 	for b in sim.s.buildings:
+		if b.progress<0: continue
 		var d: float = sim.s.player.distance_to(b.pos)-Catalog.ITEMS[b.kind][1]
 		if d<nearest:
 			near_id = b.id
 			nearest = d
-			ui.hint = "E    Inspecionar   •   "+Catalog.ITEMS[b.kind][0]
+			ui.hint = camera.bindings.label(KEY_E)+"    Inspecionar   •   "+Catalog.ITEMS[b.kind][0]
+	if sim.s.player.distance_to(Vector2(64,-14))<12: ui.hint = camera.bindings.label(KEY_E)+"    Audiência no Passo dos Amieiros"
+	delegation.update(sim.s,camera.focus,dt,valley,clock)
 	var count := villagers(dt)
 	valley.contacts.update(hero,crowd,valley.fauna.flock,camera.position)
 	ui.debug = profile.report(sim,count,valley.active.size(),get_viewport()) if profile.shown else ""

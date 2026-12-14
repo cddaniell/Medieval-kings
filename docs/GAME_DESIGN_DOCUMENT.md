@@ -1,6 +1,6 @@
 # Kings Medieval • The First Settlement
 
-A primeira campanha é um jogo de construção e gerenciamento offline em terceira pessoa, sem combate. O protagonista vive no Vale do Trigo, território fictício de inspiração europeia entre os séculos XII e XIV. A unidade de decisão é a vaga de trabalho. Cada contratação reduz o contingente livre que pode erguer outra casa.
+A primeira campanha é um jogo de construção e gerenciamento offline em terceira pessoa, com disputas estratégicas opcionais. O protagonista vive no Vale do Trigo, território fictício de inspiração europeia entre os séculos XII e XIV. A unidade de decisão é a vaga de trabalho. Cada contratação reduz o contingente livre que pode erguer outra casa.
 
 ## Ritmo e decisões
 
@@ -12,7 +12,13 @@ A cada 240 segundos simulados vira o dia. A estação dura cinco dias. Se houver
 
 ## Memória e continuidade
 
-As crônicas registram obras, migrações, escassez, primeira exportação, expansão e fundação da aldeia. Os prédios mantêm identidade, data e entregas. O próximo passo é associar esses marcos a famílias, propriedades e audiências. Sucessão, política, religião e conflitos pertencem às fases futuras.
+As crônicas registram obras, migrações, escassez, primeira exportação, expansão e fundação da aldeia. Os prédios mantêm identidade, data e entregas. O próximo passo é associar esses marcos a famílias, propriedades e audiências. A Carta dos Amieiros registra declarações, compromissos, controle, cessões e custos. Sucessão e religião pertencem às fases futuras.
+
+## Da aldeia à coroa
+
+A escolha entre acesso, tributo, compra e expedição muda o destino do mesmo senhorio. Um direito de passagem reduz o custo da circulação mercantil. Não altera a propriedade. Controlar uma região em disputa exige recursos até a negociação da paz. O governo de uma região incorporada permite escolher autonomia, tributo ou integração. Lealdade nula pode desfazer o domínio. O título do Passo também libera uma área de construção junto à travessia. Os demais territórios têm produção e governo agregados.
+
+A missão O pão de amanhã começa quando o estoque não atende o próximo consumo previsto. O jogador pode importar para ganhar tempo e corrigir a cadeia local, observando a farinha nas mãos do moleiro e o pão chegando ao depósito. A demonstração inicia com uma padaria já construída, um moinho sem equipe e 19 vendas legítimas de cinco pães.
 
 ## Escala do catálogo
 

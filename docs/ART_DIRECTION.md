@@ -39,3 +39,19 @@ godot --headless --editor --quit
 ## Fontes e limites
 
 Não há modelos de terceiros. A fonte DejaVu Serif acompanha a licença Bitstream Vera. Música modal sintetizada em ciclo de 48 segundos, vento, pássaros, passos e sino originais. A validação histórica de vestimentas, encaixes, telhados e implementos agrícolas está pendente. Para a próxima revisão, comparar com iluminuras do Saltério de Luttrell (British Library, Add MS 42130) e levantamentos de edifícios rurais do Weald & Downland Living Museum, anotando data e região antes de adotar detalhes.
+
+## Pelagem e integridade de encaixes em 0.3
+
+A pelagem malhada da vaca, as listras do gato, a sela de cor do cão e a marca traseira do cervo são cores por vértice no corpo contínuo. A geratriz interpola perfis e avalia as manchas no espaço local, com variação entre flancos. Não há lâminas ou esferas brancas extras para simular a tinta. No tronco bovino, o úbere e as quatro tetas são os únicos volumes anatômicos independentes da pele. O arquivo GLB da fauna passou de 1.095.860 para 1.301.220 bytes.
+
+A auditoria inicial identificou dez conjuntos sem contato físico na pose de repouso. Quatro no cavalo, dois no cervo e dois em cada ave aquática. O antigo volume branco da vaca intersectava a pele, o que explica a necessidade de verificar a topologia e inspecionar o contorno além do teste de contato. A revisão inclui botões da sela, traços de focinho e narinas.
+
+Para repetir em uma cópia importada com Blender 4.3 e Godot 4.7.2, execute os comandos abaixo na raiz.
+
+~~~sh
+godot --headless -s tests/fauna_pose.gd -- /tmp/posesKM.json
+blender -b art/source/blender/fauna.blend --python-exit-code 1 -P tools/modeling/check_fauna.py -- /tmp/posesKM.json
+godot --audio-driver Dummy -s tests/animal_views.gd -- /tmp/fauna
+~~~
+
+O segundo comando usa conectividade de componentes, limites espaciais, interseção de superfícies e proximidade. São 110 peças, 13 espécies, uma pose base e 16 amostras animadas. Nenhum conjunto desconectado foi detectado na revisão. A auditoria não mede a qualidade de toda interseção, a aderência de cada pata ao terreno ou todos os instantes entre amostras.

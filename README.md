@@ -1,5 +1,5 @@
 # KINGS MEDIEVAL
-### The Living Valley · 0.2.0 · protótipo jogável em português brasileiro
+### Da aldeia à coroa · 0.3.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
@@ -9,9 +9,19 @@ Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86
 
 ## Conhecer a vila
 
-**Visitar vila demonstrativa** abre uma partida jogável na manhã do dia 5. Há 28 moradores, 5 casas e seis ofícios em produção. Caminhe até o moinho, atravesse o rio pela ponte e visite a padaria a oeste das tendas. Use **F2** para esconder ou recuperar a interface e **V** para ver tudo do alto. A vila foi desenvolvida pelo simulador com os materiais iniciais. Você pode continuar construindo nela. Ela compartilha os espaços de salvamento e o intervalo automático das outras partidas.
+**Visitar vila demonstrativa** abre uma partida jogável na manhã do dia 5. Há 28 moradores, 5 casas e seis ofícios em produção. Caminhe até o moinho, atravesse o rio pela ponte e visite a padaria a oeste das tendas. Use **F2** para esconder ou recuperar a interface e **V** para ver tudo do alto. A vila foi desenvolvida pelo simulador com os materiais iniciais. Você pode continuar construindo nela. Ela compartilha o intervalo automático com a campanha. Os espaços são separados. Use **Carregar partida → Ver partidas de demonstração** para recuperar uma visita ou a missão de abastecimento.
 
-**Novo reino** começa o dia 1 com dez moradores e o estoque inicial. **Continuar** abre a gravação válida mais recente, inclusive da versão 0.1.0.
+**Novo reino** abre a escolha da dificuldade. **Fundar o vale** começa o dia 1 com dez moradores e o estoque inicial. **Continuar** considera as campanhas recuperáveis e também lê o formato anterior. Gravações novas usam o formato 2. Guarde cópias das partidas antigas para voltar às versões anteriores.
+
+## Novidades para experimentar
+
+- **A Carta dos Amieiros** fica em **K → Conselho e exércitos**. Clique num brasão para selecionar o domínio. Consulte os prazos e avance uma ou seis horas por vez dentro do conselho. Esses botões também simulam trabalho, consumo e imigração. Os demais diálogos pausam a simulação. Use **Ver a travessia** para centrar o mapa. Em terceira pessoa, siga a estrada a leste da ponte e use **E** na feira do Passo.
+- **Acordo pacífico**. Funde o vale em Pacífico e construa a casa administrativa. Escolha Amieiros, entre em Tratados e ofereça um presente de 40 cobres. Clique no tipo até aparecer Compra. Envie a carta, confira e sele o acordo. A garantia de 360 cobres fica retida na assinatura e passa ao senhor em parcelas. O título muda quando a última parcela é paga. Vigie a comida. Configure o governo local e observe a receita e a lealdade. A compra da Margem Leste por 500 cobres é independente.
+- **Uma disputa pelo mesmo território**. Inicie uma partida Normal. Selecione Amieiros e abra Exércitos. Reúna seis pessoas livres. Confira o objetivo, declare a disputa e confirme. Veja a marcha com **Ver companhia** ou acompanhe as etapas avançando horas no conselho. Para transferir o título, escolha cessão como objetivo e sele a paz durante a ocupação. A vitória depende da condição da companhia. Há custos mesmo sem expedição. A retirada abre mão do controle provisório.
+- **Rivais** ajusta o padrão geral, o perfil local, a agressividade e a frequência. Pacífico afeta todos e exige confirmação de armistício se houver companhia ou guerra. Um acordo pode atrair a atenção de Brumal. Alimentos da caravana ajudam em períodos de escassez.
+- **O pão de amanhã**, no menu inicial, abre um exercício isolado com cinco pães. Em **Moradores** selecione Martim e atribua o moinho. Em **I → O pão de amanhã**, acompanhe a farinha e selecione **Seguir**. **Q** solta o acompanhamento. A padaria já tem uma trabalhadora. Para desenvolver a produção depois dos primeiros lotes, construa uma fazenda e dê emprego a um lavrador.
+- **Obras**. Clique na construção na vista aérea e escolha cancelar ou demolir. Leia o destino dos materiais antes de confirmar. Reservas voltam ao depósito, carregamentos precisam retornar e material incorporado se perde. Ocupantes, emprego ativo, falta de espaço, travessias concluídas e estruturas originais impedem a remoção.
+
 
 ## Primeiros dez minutos
 
@@ -29,12 +39,12 @@ Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86
 | V, Tab ou M | Alternar entre personagem e mapa. Na vista aérea, arraste o botão direito para girar |
 | E ou F | Inspecionar a construção próxima |
 | 1, 2, 3, 4 | Simulação em 1×, 2×, 5× ou 10×. Um dia dura 240 segundos em 1× |
-| Q | Voltar ou abandonar uma prévia. Obras confirmadas ainda não podem ser desfeitas |
+| Q | Voltar, parar de seguir ou abandonar uma prévia |
 | Esc | Fechar o painel atual ou abrir a pausa |
 | F2 | Ocultar ou mostrar a interface na exploração e no mapa |
 | F5, F3 | Salvamento rápido e diagnóstico |
 
-Os painéis de gestão pausam o mundo. A construção e a inspeção mantêm o tempo em movimento. Os atalhos podem ser trocados no arquivo `teclas.cfg`, com o jogo fechado. Altere os valores entre aspas e evite duplicatas. Os textos da interface continuam mostrando os padrões.
+A construção e a inspeção mantêm o tempo em movimento. Os comandos deste guia usam os padrões. **Configurações → Alterar teclas** permite reatribuir comandos, rejeita duplicatas e oferece restauração.
 
 ## Dados da partida
 

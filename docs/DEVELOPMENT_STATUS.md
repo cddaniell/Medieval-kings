@@ -1,26 +1,45 @@
-# Estado do desenvolvimento • 0.2.0
+# Kings Medieval 0.3.0 • Da aldeia à coroa
 
-Kings Medieval — The Living Valley. Edição jogável em desenvolvimento, 14/12/2026. A campanha The First Settlement continua disponível em **Novo reino**. A revisão inclui a reconstrução da arte 3D e o trabalho de movimento.
+Edição de desenvolvimento para um jogador, offline, em português brasileiro. Godot 4.7.2 com Compatibility. Verificação em 14 de dezembro de 2026.
 
-## Implementado e exercitado
+## O que já é jogável
 
-- Projeto Godot 4.7.2 em GDScript com Compatibility, menu animado e interface em português. Vale de cerca de 1 km². Visões em terceira pessoa e aérea, construção e inspeção. Modo sem interface com F2.
-- Nova aparência do fundador e seis modelos de moradores, arquivos de origem Blender e importações GLB. Poses esqueléticas, cálculo dos apoios das pernas, caminhada e corrida com velocidades distintas, frenagem e estabilização dos pés, meia-volta, pouso, inércia de vestimentas e gestos de repouso. A cobertura de uma figura diminui se ela se aproximar da lente. Detalhes em MOVEMENT.md.
-- Estruturas de madeira com esquadrias e elementos funcionais de identificação, cinco variações de casas, tendas, moinho, ponte, bancas e adereços. Céu animado, luz da hora, fogo, fumos e janelas. Solo texturizado, caminhos integrados, margem de rio, vegetação sazonal e animais com articulações e pausas. Cinco perfis de qualidade persistentes.
-- Partida nova com dez moradores, quinze tipos de construções e caminho, custos, encomendas, trabalho, cargas, produção, consumo, comércio, crônicas, imigração e compra de terra. Visita jogável ao dia 5 com 28 pessoas e seis ofícios em produção.
-- Salvamento com checksum, recuperação e restauração durante obra e transporte. A partida de referência criada pela versão 0.1.0 foi aberta e regravada sob o mesmo formato, com comparação integral do estado.
-- A campanha automatizada atingiu 50 moradores no dia 11 e chegou ao dia 29 com o título, 200 pães e 100 de ânimo. Foram testados os limites de estoque, o total de cobre e os vínculos de trabalho. A campanha emite ordens diretamente na simulação. O teste de cena usa cliques e teclas.
-- Pacotes Windows e Linux x86-64. Capturas no Godot em Linux com Mesa llvmpipe. Execução do pacote Linux sem interface. O executável Windows abriu sob Wine 10 em tela virtual a 960 × 540 e carregou o arquivo anterior pelo menu. A primeira captura revelou um morador dentro da câmera. Após o ajuste de visibilidade, duas capturas no mesmo percurso mostraram o protagonista desobstruído.
-- Resultados em TEST_RUN.txt e PERFORMANCE_BUDGET.md. As frequências de 30, 60 e 120 Hz do teste de movimento são intervalos de cálculo controlados. A amostra com tela virtual mede renderização por software. A fluidez nas GPUs de referência permanece desconhecida.
+- O Vale do Trigo continua com mapa de cerca de 1 km², dez fundadores, meta de 50 pessoas, 15 construções e caminho de terra. É possível caminhar, correr, saltar, trocar de câmera, atribuir ofícios, seguir entregas, negociar, salvar e recarregar.
+- A Carta dos Amieiros acrescenta três domínios. O Passo é visitável a leste da ponte. Brumal e Fontel têm simulação agregada e relações comerciais. O mapa do conselho é esquemático. O título dos Amieiros libera construção no entorno do posto. A compra da Margem Leste por 500 cobres continua separada.
+- Pacífico, Fácil, Normal, Difícil, Muito difícil e Personalizado. Perfis locais, agressividade, frequência, risco, pressão, memória, paciência e planejamento. A política pode mudar durante a partida. Pacífico pede confirmação ao desmobilizar ou encerrar uma guerra.
+- Trânsito, proteção com tributo temporário, união aduaneira bilateral, compra parcelada com garantia integral e pacto defensivo. Cartas, resposta ou contraproposta, recusa, validade, estoque na assinatura, entregas diárias, atraso e ruptura. A escassez altera pedágios. Fontel e Brumal podem firmar contratos de trigo.
+- Uma companhia, comandante escolhido entre os livres, remuneração individual, alimentação, deslocamento, pausa da marcha, encontro, disputa, retirada, controle provisório, paz e retorno. A força rival depende de recursos próprios. A cessão depende do objetivo e do desfecho. Há opções de tributo e passagem. Governo local com escolha de política, administrador, lealdade e perda de domínio.
+- Missão opcional O pão de amanhã. É possível rastrear o insumo faltante, atribuir um moleiro, importar pão e observar a retomada. Reservas, lotes em processamento e remessas têm contagens separadas.
+- Uma prévia de obra testa acesso às portas, mostra saldo e desnível e revalida no clique. Obras podem ser canceladas. Lotes reservados voltam ao estoque, viajantes retornam com a carga e materiais incorporados se perdem. Prédios concluídos só podem ser demolidos quando as proteções permitem.
+- A pelagem da vaca, do gato, do cão e do cervo é pintada na pele. Há variação de gestos de trabalho, cargas visíveis, cestos conforme o pão, nova acomodação dos pés e transferência de peso ao frear. O remapeamento de teclas está nas configurações.
+- A demonstração e a missão compartilham quatro espaços próprios. Continuar usa o horário do arquivo válido selecionado. A versão 0.3 lê o formato legado e grava o formato 2.
 
-## Parcial
+## Evidências desta entrega
 
-- O detalhe do mapa se concentra no núcleo da vila. A vegetação vem em setores. Terreno e navegação ficam na memória. A posição de animais e plantas é local à apresentação. Não existe pecuária econômica, montaria ou simulação de ecossistema. As estações mudam a paleta e o rendimento da fazenda. Ainda falta clima dinâmico.
-- As animações são procedurais. Faltam gestos específicos para cada ofício, interação precisa entre mãos e objetos e contato exato com todo tipo de terreno. Pessoas, animais, roupa, objetos e beirais podem se atravessar. Há colisões simplificadas, e a aproximação da câmera de obstáculos ainda merece testes em locais apertados. A pose do momento é recomposta ao recarregar.
-- O catálogo compartilha peças. As etapas de obra são resumidas. O jogador ainda pode bloquear rotas se cercar o depósito. A ponte cruza o rio com rotação fixa. O estoque é comunal e a terra vizinha vende o direito de construção. Não há finanças individuais nem estoques por estabelecimento.
-- A janela de opções muda a qualidade, sombras, grama, suavização, tela cheia, áudio e intervalo de salvamento automático. O remapeamento está em arquivo. A alternância automática recomeça no primeiro espaço após reiniciar. A vila de demonstração usa os mesmos espaços. Ainda faltam testes com diferentes monitores, encerramento abrupto e avaliação auditiva em hardware real.
-- A distribuição de desenvolvimento é portátil e sem assinatura. Validar Windows nativo e placas de vídeo reais antes de considerar distribuição pública. O driver virtual não forneceu o nível de branco SDR no Wine nem controle de sincronização vertical no Linux.
+Uma cópia exportada do índice do Git, sem cache do editor, foi importada e passou pelos dez programas de teste em tools/check.sh. TEST_RUN.txt preserva a saída. Os testes de lógica e de cliques verificam regras específicas e fluxos de interface.
 
-## Pendente
+| Verificação | Resultado observado |
+|---|---|
+| Campanha | 50 moradores, 200 pães e ânimo 100 no dia 29 |
+| Compatibilidade | Leitura das referências 0.1.0 e 0.2.0. Regravação da primeira sem mudança do estado. Compra da margem na segunda antes de ativar o conselho |
+| Integridade | Limites de imigração, IDs inválidos, principal truncado, seleção de cópia, demonstrações isoladas, relógio, retorno de carga e troca de teclas |
+| Missão | Mesma situação lógica final com origem perto ou longe, lotes de dez passos e recarga durante a entrega. 35 pães após 1.200 passos. Câmera e renderização foram exercitadas separadamente |
+| Política | Contraoferta, atraso, garantia, cessão, derrota, retirada, armistício, aliado e restauração em marcha. Campanhas pacífica e por disputa chegaram ao mesmo título |
+| Animação | Apoios, parada, corrida, meia-volta e pouso em testes controlados. Auditoria em Blender de 13 espécies, 110 peças e 16 poses mais repouso |
+| Distribuição | Pacotes x86-64 Linux e Windows iniciados com e sem interface. Quatro saídas de código zero. Windows executado sob Wine |
+| Imagem | Comparação da vaca em três ângulos, rotação isolada, paisagem, caminhada, entrega, marcha e painéis conferidos por capturas. Vídeos com câmera de apresentação, passo fixo, montagem e áudio mixado conforme MOVEMENT.md |
 
-Sessões prolongadas, profiling em GPU, animações e roupas adicionais, validação histórica, regiões independentes, interiores, criação do personagem, demolição e devolução de reservas após confirmação, zonas, serviços individuais, frete entre estoques locais, impostos, dinastias, reinos independentes, diplomacia, conflitos, modos adicionais, miniaturas e migração para futuros formatos. O teto atual da campanha é 50 pessoas. Os cenários até 10 mil registros exercitam exclusivamente a simulação lógica.
+A tela virtual Xvfb usou Mesa llvmpipe. O driver Linux informou ausência de controle de sincronização vertical e o Wine não obteve o nível de branco SDR. Uma primeira gravação longa do vale emitiu aviso de oito objetos e quatro recursos retidos ao encerrar. O script de captura passou a interromper o áudio antes de sair. A captura posterior da entrega encerrou sem esse aviso. O vídeo completo do vale não foi repetido após essa alteração. Os quatro testes de inicialização dos pacotes não apresentaram esse erro. Aderência contínua das patas, ausência global de interseções, precisão das mãos e estabilidade durante muitas horas continuam sem comprovação.
+
+## Limites da versão
+
+- Os perfis usam heurísticas. O teste de oito dias com vinte sementes por perfil mostra pouca separação entre Normal e Difícil neste cenário. Só uma companhia e uma disputa simultânea. O comandante identifica a liderança sem habilidades individuais próprias. A representação local de grupos é simplificada. Sem divisão de exércitos, cerco detalhado, baixas permanentes, prisioneiros ou administração de capitais alternativas.
+- O pedido de passagem altera a circulação comercial. A caminhada do jogador pela ponte continua livre. Há três domínios definidos e novos postos evitam sobrepor edifícios preexistentes. Não há outras cidades 3D, diplomacia multilateral geral, direitos militares separados, linhagens, casamentos, sucessão, impostos por classe ou economia doméstica completa.
+- Não há reassentamento, remoção de pontes concluídas, traçado curvo, zonas ou colisão perfeita de todos os adereços. A simulação agrícola e as estações continuam simplificadas. Animais são ambientação. Faltam pecuária econômica, montaria, interiores, clima completo e pesquisa histórica ampliada.
+- A população da campanha continua limitada a 50. Testes até dez mil medem somente lógica. A grade inteira permanece em memória. A validação de trajetos pode ficar cara com muitos edifícios. Restam testes de falha abrupta, monitores, som em equipamento físico e hardware de referência. Pacotes portáteis de desenvolvimento sem assinatura.
+
+## Três próximas prioridades
+
+1. Variar as decisões rivais com mais cenários de fronteira e alianças. A amostra atual expõe comportamentos repetidos.
+2. Medir sessões prolongadas no Windows nativo com GPUs de entrada. Verificar percentis, memória, busca de caminhos e retomada antes de elevar o limite populacional.
+3. Consolidar trajetos, poses e interações físicas. Medir deslizamento em curvas e declives e revisar as sobreposições das colunas antes de aumentar o número de grupos.

@@ -13,6 +13,10 @@ var pack: MeshInstance3D
 var skin: MeshInstance3D
 var fading: ShaderMaterial
 var task := "idle"
+var trade := ""
+var goods := ""
+var arm_weight := 0.0
+static var cargo_meshes := {}
 var jumping := false
 const GAIT := preload("res://scenes/player/gait.gd")
 var gait := GAIT.new()
@@ -58,6 +62,40 @@ func _init(id := -1) -> void:
 
 # Keep the simulation and walk phase active while somebody crosses the lens.
 # Share the opaque material outside this narrow band.
+func carry(cargo: Dictionary) -> void:
+	pack.visible = not cargo.is_empty()
+	if not pack.visible: return
+	var key: String = cargo.keys()[0] if cargo.size()==1 else "tábuas"
+	if key==goods: return
+	goods = key
+	if not cargo_meshes.has(key):
+		var g := Geometry.new()
+		match key:
+			"floresta","madeira","tábuas":
+				for i in 3:
+					var p := Vector3(0,i*0.085-0.09,0)
+					if key=="tábuas": g.box(p,Vector3(0.72,0.079,0.265),Craft.LOG.lightened(i*0.09))
+					else:
+						for side in [-1,1]: g.pole(p+Vector3(0,0,side*0.066),0.062,0.059,0.7,Craft.OAK,8,Basis(Vector3.BACK,PI*0.5))
+				for side in [-1,1]: g.box(Vector3(0.21*side,0,0),Vector3(0.032,0.29,0.279),Craft.DUST)
+			"pão","jazida","pedra":
+				g.box(Vector3(0,-0.108,0),Vector3(0.49,0.042,0.34),Craft.LOG)
+				for side in [-1,1]:
+					g.box(Vector3(0,-0.031,side*0.165),Vector3(0.51,0.14,0.028),Craft.OAK)
+					g.box(Vector3(0.238*side,-0.031,0),Vector3(0.028,0.14,0.34),Craft.OAK)
+				for i in 3:
+					g.rock(Vector3(i*0.141-0.141,0.012,0),Vector3(0.146,0.177,0.274),Color("d09952") if key=="pão" else Color("87887e"),0.04*i)
+			"farinha","trigo":
+				var col := Color("dbd6bd") if key=="farinha" else Color("b98a50")
+				g.rock(Vector3.ZERO,Vector3(0.41,0.48,0.34),col)
+				g.pole(Vector3.UP*0.236,0.063,0.093,0.107,col)
+				g.pole(Vector3.UP*0.204,0.076,0.075,0.031,Craft.OAK)
+			_:
+				pack.mesh = bundle
+				return
+		cargo_meshes[key] = g.mesh()
+	pack.mesh = cargo_meshes[key]
+
 func frame_visibility(eye: Vector3, focus: Vector3, follow: bool) -> void:
 	var delta := position-eye
 	var to_hero := focus-eye
@@ -109,7 +147,12 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	var inhale := sin(breath*1.71)+0.23*sin(breath*3.24)
 	var still := 1.0-maxf(gait.coast,air)
 	var balance := (0.76*sin(breath*0.74)+0.24*sin(breath*1.33))*still
-	var exert := effort*(0.47-0.45*cos(breath*(4.26 if task=="build" else 2.91)))
+	var tempo := 4.26 if task=="build" else float({"oven":3.35,"mill":2.18,"farm":1.96,"saw":4.1,"wood":2.53,"quarry":2.66}.get(trade,2.91))
+	var gesture := breath*tempo+0.11*sin(breath*1.5)
+	var exert := effort*(0.47-0.45*cos(gesture))
+	var knead := effort*float(trade in ["oven","mill"])*sin(gesture)
+	var reach := effort*float(trade in ["farm","wood","saw","quarry"])*sin(gesture)
+	arm_weight = lerpf(arm_weight,exert,1.0-exp(-dt*12.0))
 	var lean := weight*(0.061+0.164*run)+0.145*air+exert*0.31+0.11*laden
 	lean += gait.impact*0.156-0.105*gait.braking+0.022*(gait.coast-weight)
 	for i in 2: gait.foot(i,position,basis,body.scale.x,grounded)
@@ -119,9 +162,9 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	body.position = pelvis
 	var hips := Quaternion.from_euler(Vector3(0.0,0.084*twist+0.032*balance,0.025*weight*sin(cycle)-0.031*balance))
 	rig.set_bone_pose_rotation(joints.Hips,hips)
-	pose("Spine",-lean-0.011*inhale,-0.19*twist+0.05*exert+gait.turn*0.18,0.044*balance-0.032*weight*sin(cycle)+gait.turn*weight*0.14)
+	pose("Spine",-lean-0.011*inhale,-0.19*twist+0.05*exert+0.178*reach+gait.turn*0.18,0.044*balance-0.032*weight*sin(cycle)+gait.turn*weight*0.14)
 	var look := sin(breath*0.91+1.4)*smoothstep(0.15,0.88,sin(breath*0.57))
-	pose("Head",lean*0.61+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
+	pose("Head",lean*0.61-0.27*effort+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
 	if founder:
 		cape = lerpf(cape,-0.092-0.15*weight-0.32*run-0.18*air+0.09*gait.braking,1.0-exp(-dt*8.0))
 		hem = lerpf(hem,cape*0.61-0.044-0.15*gait.coast,1.0-exp(-dt*5.0))
@@ -137,8 +180,8 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 		var free := (0.39+0.38*run)*swing-0.142-0.23*run+0.63*lean
 		free += 0.036*sin(1.9*breath+signum)*still+0.2*gait.braking+air*signum*0.54
 		var spread := 0.026+0.018*inhale+0.102*weight+air*0.51+gait.impact*0.24
-		pose("Arm"+side,lerpf(free,0.44,laden)+exert*(0.51+signum*0.24),-signum*(0.062+0.12*run),signum*spread)
-		var elbow := 0.23+0.27*weight+1.03*run+0.13*swing+0.38*air+0.49*exert
+		pose("Arm"+side,lerpf(free,0.44,laden)+arm_weight*(0.51+signum*0.24)+0.25*knead+signum*reach*0.42,-signum*(0.062+0.12*run),signum*spread)
+		var elbow := 0.23+0.27*weight+1.03*run+0.13*swing+0.38*air+0.49*exert-0.27*knead+0.15*reach
 		pose("Elbow"+side,lerpf(elbow,1.16,laden),-0.13*signum,-signum*(0.28*laden+0.063*weight))
 		pose("Hand"+side,-0.067+0.095*swing+0.045*inhale,signum*0.057,-signum*(0.041+0.092*run))
 		pose("Fingers"+side,0.0,0.0,-signum*(0.34+0.98*run+0.18*laden+0.051*inhale))

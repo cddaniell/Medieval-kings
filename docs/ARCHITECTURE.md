@@ -1,4 +1,4 @@
-# Arquitetura da versão 0.2
+# Arquitetura da versão 0.3
 
 A cena principal instancia os módulos e recebe comandos. O estado autoritativo é o dicionário de Settlement. Nenhum Node, referência gráfica ou relógio da GPU é serializado. As posições persistentes usam Vector2 (X, Z). A projeção tridimensional consulta Land. A semente 1367 controla a decoração do vale.
 
@@ -13,7 +13,13 @@ A cena principal instancia os módulos e recebe comandos. O estado autoritativo 
 | Traveler, ViewRig | Representação interpolada, movimento e câmera |
 | Hud, Parchment | Leitura de estado, desenho e emissão de comandos identificados por texto |
 | Profile, Bindings | Preferências persistentes em ConfigFile e métricas |
-| Archive | Serialização binária versão 1 e recuperação local |
+| Archive | Leitura de versões 1 e 2, validação de referências, gravação v2 e recuperação |
+| Charter | Três domínios, ofertas, parcelas, governo, produção e comércio regional |
+| Expedition | Vínculos de serviço, ordens, reserva do oponente, disputa e retorno |
+| Provisions | Diagnóstico de insumos, entregas e missão contextual |
+| Atlas, Council | Mapa esquemático, audiências, comandos e confirmações |
+| Delegation | Representação da travessia e do estoque exposto |
+
 
 ## Apresentação na versão 0.2
 
@@ -26,10 +32,10 @@ A cena principal instancia os módulos e recebe comandos. O estado autoritativo 
 
 ## Evolução segura
 
-IDs de prédio e de pessoa correspondem à posição de inserção em arrays que só crescem. Não remover nem ordenar esses arrays. Antes de implementar demolição, migrar para índice de IDs independentes, reassentar ocupantes e cancelar ou devolver cargas. Cada trabalho mantém um vínculo bilateral exclusivo. Apenas a simulação altera o inventário. A câmera pode mudar sem remover o estado. O documento MOVEMENT.md detalha o ciclo de locomoção e seus testes.
+IDs de prédio e de pessoa correspondem à posição de inserção em arrays que só crescem. Não remover nem ordenar esses arrays. Prédios removidos têm progresso negativo e conservam seu índice. A grade e as instâncias são reconstruídas com sites ativos. Habitantes e depósitos em uso bloqueiam remoções incompatíveis. Os postos do Passo usam um intervalo próprio acima de 999.999. Cada trabalho mantém um vínculo bilateral exclusivo. Apenas a simulação altera o inventário. A câmera pode mudar sem remover o estado. O documento MOVEMENT.md detalha o ciclo de locomoção e seus testes.
 
-O acumulador avança em passos de 0,2 s com limite de 0,5 s de tempo real por quadro antes da multiplicação de velocidade. Quadros muito lentos atrasam o calendário. O mundo fica pausado nos diálogos de gestão. A grade é reconstruída ao carregar. O caminho e o índice corrente acompanham cada pessoa.
+O acumulador avança em passos de 0,2 s com limite de 0,5 s de tempo real por quadro antes da multiplicação de velocidade. Quadros muito lentos atrasam o calendário. O mundo fica pausado nos diálogos de gestão. A grade é reconstruída ao carregar e demolir. A prévia aplica células candidatas temporárias, testa rotas das portas até o centro e desfaz a máscara. O clique repete a checagem com posições das pessoas. O caminho e o índice corrente acompanham cada pessoa.
 
 ## Gravação
 
-Em user://, um arquivo contém versão de 32 bits, SHA-256 hexadecimal de 64 bytes e var_to_bytes do estado. A leitura não instancia objetos externos. O hash detecta dano acidental. Não autentica saves de terceiros. O tamanho máximo aceito é 64 MB. A escrita fecha o temporário, relê e valida, move a versão anterior íntegra para .bak e promove .tmp por renomeação na mesma pasta. A recuperação tenta principal, temporário, backup. São duas renomeações com recuperação entre elas. Não há garantia de durabilidade perante falha física do disco. Um formato futuro precisa de migração explícita e teste de compatibilidade. A versão 1 rejeita outros cabeçalhos.
+Em user://, um arquivo contém versão de 32 bits, SHA-256 hexadecimal de 64 bytes e var_to_bytes do estado. A leitura não instancia objetos externos. O hash detecta dano acidental. Não autentica saves de terceiros. O tamanho máximo aceito é 64 MB. A escrita fecha o temporário, relê e valida, move a versão anterior íntegra para .bak e promove .tmp por renomeação na mesma pasta. A recuperação tenta principal, temporário, backup. São duas renomeações com recuperação entre elas. Não há garantia de durabilidade perante falha física do disco. Um formato futuro precisa de migração explícita e teste de compatibilidade. A versão 0.3 grava o formato 2 e aceita os formatos 1 e 2. O arquivo efetivo fornece o horário usado por Continuar. Em empate prevalecem rápido, manual, automático I e II, nessa ordem. A visita e a missão usam o prefixo demo_.

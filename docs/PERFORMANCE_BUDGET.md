@@ -56,3 +56,22 @@ Compatibility é o ponto de partida pela cobertura de OpenGL em PCs modestos. Mo
 O terreno se divide em blocos para descarte fora do campo de visão. As árvores trocam de malha por distância. Casas e oficinas têm silhuetas simplificadas. Os modelos GLB solicitam geração de níveis de detalhe na importação. A vegetação usa MultiMesh por setor e variante. Entre 40 e 120 m o esqueleto de cada morador é atualizado a cada quatro quadros. Acima de 120 m só a posição é atualizada e a representação é ocultada a 300 m. A simulação econômica continua ativa.
 
 Ainda faltam fila com orçamento de tempo, carregamento assíncrono, ocultação por oclusão medida, ajuste dinâmico de resolução, iluminação pré-calculada, redução de animação orientada por visibilidade, cobertura de LOD para todas as estruturas e simulação regional agregada. A malha do terreno e a grade de navegação permanecem residentes. Perfilar o A*, a montagem de setores e o uso real da GPU antes de avaliar C++.
+
+## Rodada 0.3.0 em 14 de dezembro de 2026
+
+Godot 4.7.2 Linux, execução sem interface após reimportação limpa. Média do tempo por passo de lógica em 50 passos do cenário de teste. Dez pessoas levaram 25,30 µs, 50 levaram 71,06 µs, 100 levaram 136,14 µs, 500 levaram 667,66 µs, mil levaram 1.340,60 µs, cinco mil levaram 6.824,96 µs e dez mil levaram 15.909,82 µs. A cena não renderiza esses habitantes. Atingir 30 ou 60 FPS nas máquinas propostas permanece uma meta.
+
+### Experimento de reação à passagem
+
+Execute `godot --headless -s tests/rivals.gd`. Cada caso usa 9.600 passos de 0,2 s, correspondendo a oito dias. São 20 sementes por nível com colheita variável e uma compra idêntica de trânsito por sete dias. As ofertas recebidas foram descartadas. Não foram atribuídas vagas de produção nem convocada a companhia. Em caso de disputa, o teste pede paz após o desfecho. Zero no saldo de pão ao final é consequência dessa ausência de produção e do crescimento demográfico. A coluna de insolvência conta tesouros com saldo final zero. A duração considera disputas encerradas. O perfil Personalizado usa valores iniciais. Medição sob carga compartilhada, inclusive com renderização em paralelo durante parte da amostra.
+
+| Perfil | Casos | Cartas recebidas | Contratos cumpridos | Disputas | Insolvências | Pães finais em média | Horas por disputa | µs por passo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pacífico | 20 | 20 | 20 | 0 | 0 | 0.00 | 0.00 | 21.70 |
+| Fácil | 20 | 20 | 20 | 6 | 0 | 0.00 | 14.02 | 21.48 |
+| Normal | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 23.47 |
+| Difícil | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 27.52 |
+| Muito difícil | 20 | 20 | 20 | 19 | 0 | 0.00 | 14.02 | 27.07 |
+| Personalizado | 20 | 20 | 20 | 20 | 0 | 0.00 | 14.02 | 27.15 |
+
+Na primeira rodada houve 20 declarações em todos os perfis com conflito. Após a revisão, a alternativa comercial e a necessidade projetada de reservas influenciaram a decisão. A amostra revela baixa diferenciação em vários perfis. A duração de 14,02 horas foi a mesma nas campanhas encerradas porque o alvo, a distância e a ausência de defesa eram constantes. Este protocolo não mede chance de vitória, desempenho de renderização ou equilíbrio em cenários diferentes.

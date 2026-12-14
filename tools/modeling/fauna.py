@@ -153,7 +153,7 @@ def horse():
         base.curve([(-.11,s*.25,1.568,.026),(-.134,s*.391,1.3,.024),(-.142,s*.387,1.139,.016)],SADDLE)
         base.curve([(-.137,s*.393,1.151,.011),(-.077,s*.393,1.096,.012),(-.079,s*.395,1.035,.011),
                     (-.187,s*.396,1.035,.012),(-.19,s*.394,1.09,.011),(-.137,s*.393,1.151,.011)],BRASS)
-        base.egg((-.337,s*.384,1.302),(.047,.013,.047),BRASS)
+        base.egg((-.337,s*.352,1.302),(.047,.013,.047),BRASS)
     base.build()
     skull = Form(name+'Neck', own, (.43,0,1.384))
     skull.loft([(.382,0,1.34,.249,.232),(.56,0,1.451,.241,.31),(.699,0,1.591,.184,.291),
@@ -169,15 +169,13 @@ def horse():
         skull.curve([(1.042,.101*s,2.006,.012),(1.047,.111*s,2.064,.021),(1.038,.117*s,2.119,.002)],SADDLE,6)
         skull.egg((1.43,.105*s,1.54),(.032,.013,.019),INK,7,-.72)
         skull.curve([(1.24,s*.112,1.864,.015),(1.143,s*.161,1.886,.023),(1.061,s*.164,1.876,.004)],bay)
-        skull.curve([(1.492,.074*s,1.478,.004),(1.431,.109*s,1.461,.006),(1.354,.109*s,1.473,.003)],INK)
+        skull.curve([(1.492,.05*s,1.478,.004),(1.431,.071*s,1.461,.006),(1.354,.084*s,1.473,.003)],INK)
         skull.curve([(1.039,.073*s,2.024,.018),(1.018,.142*s,1.869,.017),(1.036,.151*s,1.757,.019),
                      (1.322,.118*s,1.542,.016)],LEATHER)
         skull.curve([(1.393,0,1.701,.019),(1.349,.115*s,1.628,.02),(1.318,.125*s,1.562,.02),
                      (1.277,.081*s,1.471,.019)],LEATHER)
         skull.egg((1.319,.126*s,1.557),(.029,.009,.031),BRASS)
         skull.egg((1.04,.157*s,1.76),(.022,.009,.022),BRASS)
-    skull.loft([(1.134,0,2.005,.021,.007),(1.212,0,1.965,.043,.007),
-                (1.29,0,1.847,.021,.009),(1.345,0,1.739,.013,.007),(1.418,0,1.625,.008,.008)],CREAM,6)
     skull.loft([(.358,0,1.619,.035,.037),(.565,0,1.804,.104,.086),(.739,0,1.96,.095,.111),
                (.907,0,2.028,.096,.069),(1.104,0,2.018,.089,.042),(1.227,0,1.965,.043,.021)],INK)
     for i in range(14):
@@ -241,7 +239,7 @@ def fowl(name, duck=False, goose=False):
         neck.loft([(.211,0,z-.013,.033,.031),(.266,0,z-.025,.031,.021),
                    (.32,0,z-.031,.034,.01),(.333,0,z-.033,.016,.01)],'eba432' if duck else 'cd6537',9)
         for s in SIDES:
-            neck.egg((.274,s*.017,z-.004),(.007,.003,.003),DUSK,6)
+            neck.egg((.274,s*.017,z-.014),(.007,.003,.003),DUSK,6)
         neck.build()
     else:
         # Layers of short wing coverts and longer tail feathers.
@@ -309,19 +307,50 @@ BREEDS={
     'Cat': (1.623,.258,.293,.732,1.04,1.101,.224,.082,.2,.067,.277,'98542d','db8c51','e49350','f5e2c5'),
     'Hare': (1.665,.359,.36,.695,.997,1.13,.246,.163,.562,.096,.309,'9a7957','b0946c','846649','e9dabc')
 }
+def paint_coat(body,name,profiles,coat,back,belly,z,d):
+    # One continuous shell. Use signed, warped markings in body space, never decals.
+    dense=[]
+    for a,b in zip(profiles,profiles[1:]):
+        steps=max(2,round((b[0]-a[0])/(.026 if name=="Cat" else .034)))
+        dense.extend(tuple(u+(v-u)*k/steps for u,v in zip(a,b)) for k in range(steps))
+    body.loft(dense+[profiles[-1]],coat,36,.54,back)
+    for i,(x,y,h) in enumerate(body.verts):
+        t=(h-z)/d
+        u=x+.024*sin(7*t+11*y)+.015*sin(14*t-6*y+18*x)
+        v=t+.08*sin(x*27+y*5)+.043*sin(58*x+13*y)
+        def dye(c,f):
+            alpha=max(0,min(1,.5+f))
+            body.cols[i]=body.cols[i].lerp(tint(c)*(.73+.22*t),alpha)
+        if name=="Cow":
+            rear=1-((u+.37-.18*y)/.26)**2-((v-.84)/1.16)**2
+            flank=1-((u-.19-.16*y+.043*t)/.157)**2-((v+.38)/.99)**2
+            small=1-((u+.094)/.081)**2-((v-.033)/.31)**2
+            dye(belly,4*max(rear,flank,small,-v-.87))
+        elif name=="Cat":
+            dye(UMBER,min(2.3*(cos(36*u+.9*t)-.61),4*(t-.09),10*(.65-abs(x))))
+        elif name=="Hound":
+            dye('553624',3*(1-((u+.14)/.464)**2-((v-.91)/1.04)**2))
+            dye(belly,3*min(u*5-1.8,-v+.11))
+        else:
+            dye(belly,5*min((-u-.43)*4,.86-abs(v)))
+
 def beast(name):
     own=species(name)
     (length,w,d,z,hx,hz,r,m,ear,a,size,coat,back,mask,belly) = BREEDS[name]
     own.scale=(size,size,size)
     trunk=Form(name+'Trunk',own)
     half=length*.5
-    trunk.loft([(-half,0,z,.31*w,.41*d),(-half*.91,0,z+.012,.69*w,.81*d),
+    profiles=[(-half,0,z,.31*w,.41*d),(-half*.91,0,z+.012,.69*w,.81*d),
                 (-half*.64,0,z+.017,.91*w,d),(-half*.357,0,z+.003,.98*w,.967*d),(-.037,0,z-.031,w,d),
                 (half*.31,0,z-.032,.973*w,1.03*d),(half*.666,0,z,.893*w,d*1.04),
-                (half*.923,0,z+.018,.768*w,.883*d),(half,0,z+.022,.432*w,.447*d)],coat,13,.57,back)
-    for s in SIDES:
-        trunk.egg((-half*.678,s*w*.536,z-.042),(.317,w*.459,d*1.047),coat,9,.36,back)
-        trunk.egg((half*.623,s*w*.521,z),(.251,w*.449,d),coat,9,.36,back)
+                (half*.923,0,z+.018,.768*w,.883*d),(half,0,z+.022,.432*w,.447*d)]
+    if name in ('Cow','Cat','Hound','Buck'):
+        paint_coat(trunk,name,profiles,coat,back,belly,z,d)
+    else:
+        trunk.loft(profiles,coat,13,.57,back)
+        for s in SIDES:
+            trunk.egg((-half*.678,s*w*.536,z-.042),(.317,w*.459,d*1.047),coat,9,.36,back)
+            trunk.egg((half*.623,s*w*.521,z),(.251,w*.449,d),coat,9,.36,back)
     if name=='Ewe':
         for j in range(7):
             x=(j-3)*.185
@@ -331,26 +360,10 @@ def beast(name):
                 trunk.egg((x+rng.uniform(-.038,.038),w*b*.777*cos(angle),z+d*b*.763*sin(angle)),
                           (.194,.143,.136),rng.choice(['ece2c9','e7d6b2','d5c6ab','f1e6d2']),6)
     elif name=='Cow':
-        for s in SIDES:
-            for x,y,u,v,t in [(-.48,.22,.236,.143,.2),(-.372,.159,.12,.26,.2),(-.284,.18,.117,.251,-.13),
-                (-.182,.037,.092,.156,.22),(.262,.036,.141,.184,-.23),(.207,-.086,.126,.19,.12)]:
-                width=w*.855*(1-abs(x)*.12)
-                trunk.egg((x,s*width,z+y), (u,w*.211,v),belly,8,t,'fff9e8')
         trunk.egg((-.337,0,z-d*.9),(.173,.17,.12),'e9b9a0')
         for s in SIDES:
             for side in SIDES:
                 trunk.egg((-.338+side*.074,s*.078,z-d-0.088),(.025,.024,.051),'d98b7b')
-    elif name=='Cat':
-        for j in range(6):
-            for s in SIDES:
-                x=(j-3)*.171
-                trunk.curve([(x,0,z+d*.983,.028),(x-.026,s*w*.763,z+d*.64,.043),(x-.024,s*w*.97,z+d*.23,.01)],UMBER,6)
-    elif name=='Hound':
-        trunk.egg((-.14,0,z+.109),(.465,w*.958,d*.707),'553624',10,-.09)
-        trunk.egg((.43,0,z-.092),(.208,w*.815,d*.865),belly,8)
-    elif name=='Buck':
-        for s in SIDES:
-            trunk.egg((-.509,s*.09,z+.063),(.095,.068,.132),belly)
     trunk.build()
     neck=Form(name+'Neck',own,(half*.62,0,z))
     start=half*.67
@@ -376,8 +389,6 @@ def beast(name):
     if name=='Goat':
         neck.loft([(hx+.08,0,hz-.139,.055,.05),(hx+.128,0,hz-.231,.045,.063),
                     (hx+.064,0,hz-.331,.012,.007)],DUSK)
-    if name=='Cow':
-        neck.egg((hx+.056,0,hz+.034),(.139,r*.898,.139),CREAM)
     if name=='Ewe':
         for x in range(5):
             neck.egg((hx-.077+abs(x-2)*.01,(x-2)*.051,hz+.123),(.142,.064,.073),back,7)
@@ -385,8 +396,9 @@ def beast(name):
         if name in ['Cow','Sow']:
             p=(nose+(.045 if name=='Sow' else .009),radius*s*.38,bottom+(.012 if name=='Sow' else .041))
             neck.egg(p,(.015,.019,.026),DUSK,7)
-        neck.curve([(nose-.019,s*.51*radius,bottom-.041,.006),(nose-.051,s*.73*radius,bottom-.049,.008),
-                    (nose-.089,s*.74*radius,bottom-.053,.003)],INK,5)
+        lip=radius*(.61 if name=="Buck" else 1)
+        neck.curve([(nose-.019,s*.51*lip,bottom-.041,.006),(nose-.051,s*.73*lip,bottom-.049,.008),
+                    (nose-.089,s*.74*lip,bottom-.053,.003)],INK,5)
         if name=='Hound':
             neck.loft([(hx-.032,s*.109,hz+.098,.046,.072),(hx-.074,s*.145,hz+.05,.065,.109),
                        (hx-.092,s*.166,hz-.139,.044,.089),(hx-.062,s*.157,hz-.195,.019,.041)],LEATHER)

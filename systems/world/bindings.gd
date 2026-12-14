@@ -30,3 +30,30 @@ func held(key: Key) -> bool:
 func command(key: Key) -> Key:
 	if commands.is_empty(): return key
 	return commands.get(key,KEY_NONE)
+
+const LABELS := ["Avançar","Esquerda","Recuar","Direita","Correr","Saltar","Interagir","Inspecionar","Construir","Vista aérea","Mapa","Estoque","Moradores","Reino","Comércio","Câmera","Rotação","Voltar","Pausa","Tempo 1×","Tempo 2×","Tempo 5×","Tempo 10×","Ocultar HUD","Diagnóstico","Salvar"]
+func label(key: Key) -> String:
+	return OS.get_keycode_string(mapped.get(key,key))
+
+func remap(key: Key,value: Key) -> String:
+	if key not in KEYS or value==KEY_NONE or OS.find_keycode_from_string(OS.get_keycode_string(value))!=value: return "Tecla inválida."
+	var next := mapped.duplicate()
+	for other: Key in KEYS:
+		var assigned: Key = mapped.get(other,other)
+		if other!=key and assigned==value: return "Tecla já atribuída a "+LABELS[KEYS.find(other)]+"."
+		next[other] = assigned
+	next[key] = value
+	return store_keys(next)
+
+func store_keys(next: Dictionary) -> String:
+	var cfg := ConfigFile.new()
+	var reverse := {}
+	for key: Key in KEYS:
+		var value: Key = next.get(key,key)
+		next[key] = value
+		reverse[value] = key
+		cfg.set_value("teclas",OS.get_keycode_string(key),OS.get_keycode_string(value))
+	if cfg.save(FILE)!=OK: return "Não foi possível gravar as teclas."
+	commands = reverse
+	mapped = next
+	return "Teclas atualizadas."

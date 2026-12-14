@@ -23,6 +23,10 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	click(Vector2(228,385))
+	await process_frame
+	await process_frame
+	assert(game.ui.screen=="difficulty")
+	click(Vector2(640,517))
 	assert(game.ui.playing)
 	var origin: Vector2 = game.sim.s.player
 	var movement := InputEventKey.new()

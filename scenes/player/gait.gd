@@ -19,6 +19,8 @@ var stance := 0.59
 var cycle_distance := 1.52
 var velocity := 0.0
 var settling := false
+var stop_time := 0.42
+var transfer := 0.0
 var settle_age := 0.0
 var closing_foot := 0
 var last_ankles := [Vector3.ZERO,Vector3.ZERO]
@@ -37,10 +39,13 @@ func advance(pace: float, dt: float, airborne: bool, yaw_error: float) -> void:
 		# keeping at least one boot on the ground during the final shift.
 		settling = true
 		settle_age = 0.0
+		stop_time = lerpf(0.35,0.48,running)
 		last_ankles.assign(ankles)
 		closing_foot = 0 if ankles[0].y+ankles[0].z*0.11>ankles[1].y+ankles[1].z*0.11 else 1
-	if pace>0.07 or airborne or settle_age>0.45: settling = false
+	if pace>0.07 or airborne or settle_age>stop_time: settling = false
 	if settling: settle_age += dt
+	var planted_side := -1.0 if closing_foot==0 else 1.0
+	transfer = lerpf(transfer,planted_side*0.026*sin(PI*minf(1.0,settle_age/stop_time)) if settling else 0.0,response)
 	velocity = lerpf(velocity,pace,response)
 	turn = lerpf(turn,clampf(yaw_error,-1.0,1.0),1.0-exp(-dt*8.0))
 	running = lerpf(running,smoothstep(1.95,4.65,velocity),response)
@@ -96,8 +101,8 @@ func foot(i: int, origin: Vector3, basis: Basis, size: float, slope: bool) -> vo
 		level = clampf((Land.height(Vector2(world.x,world.z))-origin.y)/size,-0.125,0.125)
 	foot_pos.y = 0.102+lift*travel+level
 	if settling:
-		var hold := 0.0 if i==closing_foot else 0.185
-		var step_in := smoothstep(hold,hold+0.21,settle_age)
+		var hold := 0.0 if i==closing_foot else stop_time*0.45
+		var step_in := smoothstep(hold,hold+stop_time*0.54,settle_age)
 		var rest := Vector3(side*0.122,0.102+level,side*0.061)
 		var distance: float = last_ankles[i].distance_to(rest)
 		foot_pos = last_ankles[i].lerp(rest,step_in)
@@ -109,7 +114,7 @@ func pelvis(idle: float, effort: float) -> Vector3:
 	var rhythm := (phase-stance*0.47)*TAU
 	var sway := cos(rhythm)*lerpf(0.041,0.024,running)
 	var bounce := lerpf(-0.045+0.029*cos(2.0*rhythm),-0.039-0.052*cos(2.0*rhythm),running)
-	var pos := Vector3(lerpf(idle*0.032,sway,travel),lerpf(-0.015,bounce,travel),0.0)
+	var pos := Vector3(lerpf(idle*0.032+transfer,sway,travel),lerpf(-0.015,bounce,travel),0.0)
 	pos.y -= 0.102*impact+0.039*effort+0.042*maxf(0.0,braking)
 	for i in 2:
 		var delta: Vector3 = ankles[i]-Vector3((0.102 if i==0 else -0.102)+pos.x,0,0)

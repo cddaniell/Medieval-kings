@@ -1,6 +1,6 @@
 # Produção e circulação
 
-Todos os valores monetários estão em cobre inteiro. A convenção futura é 100 cobres por prata e 100 pratas por ouro. Há 1.000 cobres na comunidade e 6.000 na caravana. A compra da terra credita 500 à contraparte externa, representada pela mesma conta simplificada. Ainda não há salários, impostos nem contas familiares.
+Todos os valores monetários estão em cobre inteiro. A convenção futura é 100 cobres por prata e 100 pratas por ouro. Há 1.000 cobres na comunidade e 6.000 na caravana. A compra da terra credita 500 à contraparte externa, representada pela mesma conta simplificada. O soldo da companhia entra nas bolsas individuais. Impostos por classe e contas familiares permanecem pendentes.
 
 O depósito começa com 100 madeiras, 40 pedras, 30 tábuas, 50 trigos, zero farinhas, 100 pães e 20 ferramentas. Ferramentas ainda não sofrem desgaste. Cada produto tem limite de 200, acrescido de 200 por armazém. O celeiro adiciona 300 para trigo. A caravana começa com 300 pães e 400 madeiras.
 
@@ -19,4 +19,12 @@ O mercado aceita lotes de cinco. Preço de venda converge no máximo um cobre po
 
 ## Vila demonstrativa
 
-A opção do menu simula uma sequência de fundação, construção e emprego. O ponto de entrada é a manhã do dia 5. Os recursos exibidos resultam de retiradas, entregas e consumo. Bens expostos nas bancas, plantações decorativas e animais são parte da ambientação. O volume desses objetos ainda não acompanha o inventário.
+A opção do menu simula uma sequência de fundação, construção e emprego. O ponto de entrada é a manhã do dia 5. Os recursos exibidos resultam de retiradas, entregas e consumo. A banca central apresenta de zero a cinco cestos conforme o saldo de pão. São indicadores sem inventário próprio. As bancas periféricas, plantações decorativas e animais seguem como ambientação.
+
+## Carta dos Amieiros em 0.3
+
+O orçamento regional inicial é de 430, 630 e 560 cobres respectivamente em Amieiros, Brumal e Fontel. A passagem movimenta a conta da caravana. Cada visita rende até três cobres ao Vale e transfere o pedágio local. O contrato de Fontel com Brumal transfere trigo e cobre entre as regiões. As colheitas modelam produção agregada, consumo, inverno e variação determinística. Uma venda nunca credita a mesma moeda em dois lugares.
+
+A proteção concede até 14 cobres de tributo por dia em troca de remessas e isenção. A compra retém o preço integral na assinatura e o distribui em parcelas diárias. Cartas em aberto não consomem recursos. Mercadorias futuras ficam sujeitas à disponibilidade na data de entrega. O saldo de uma remessa incompleta é transportado para o dia seguinte. Três atrasos consecutivos rompem o pacto. A primeira refeição tem prioridade sobre saídas regionais na virada do dia.
+
+A companhia recebe 3 cobres por pessoa e consome um pão extra por pessoa no início e a cada virada de dia. Se a reserva faltar, cai a moral. O soldo entra na bolsa de cada convocado. Ocupação custa até 18 cobres diários até a paz. O título pode ser cedido, ou o acordo pode render um tributo único ou passagem. A administração custa 4, 7 ou 10 cobres por dia conforme a região. O administrador custa mais 4 e acrescenta 3 de lealdade por dia. Políticas transferem até 5, 18 ou 10 cobres do orçamento local. Lealdade e autonomia limitam a cobrança.

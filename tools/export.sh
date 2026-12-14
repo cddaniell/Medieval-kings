@@ -7,7 +7,7 @@ touch build/.gdignore
 godot --headless --export-release Windows
 godot --headless --export-release Linux
 for dir in build/linux build/windows; do
-    cp README.md docs/ENGINE_LICENSES.txt "$dir/"
+    cp README.md docs/DEVELOPMENT_STATUS.md docs/MOVEMENT.md docs/ENGINE_LICENSES.txt "$dir/"
     cp assets/interface/LICENSE.txt "$dir/FONT_LICENSE.txt"
 done
 chmod +x build/linux/KingsMedieval.x86_64

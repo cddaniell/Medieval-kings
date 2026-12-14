@@ -61,11 +61,12 @@ func title_menu(continuable: bool) -> void:
 	jewel(384,y+55,4)
 	words(0,y+144,"KINGS",65,GOLD,464,true,true)
 	words(0,y+185,"M E D I E V A L",33,PALE,464,true,true)
-	words(0,y+221,"T H E   L I V I N G   V A L L E Y",12,GOLD,464,false,true)
-	var rows := [["Continuar","continue" if continuable else ""],["Novo reino","new"],["Carregar partida","load"],["Configurações","settings"],["Enciclopédia","help"],["Créditos","credits"],["Sair","quit"]]
+	words(0,y+221,"D A   A L D E I A   À   C O R O A",12,GOLD,464,false,true)
+	var rows := [["Continuar","continue" if continuable else ""],["Novo reino","difficulty"],["Carregar partida","load"],["Configurações","settings"],["Enciclopédia","help"],["Créditos","credits"],["Sair","quit"]]
 	for i in rows.size():
 		button(87,y+258+i*46,290,39,rows[i][0],rows[i][1],i==int(not continuable),18)
-	words(26,size.y-20,"0.2.0     /     EDIÇÃO DE DESENVOLVIMENTO",12,MUTED)
+	words(26,size.y-20,"0.3.0     /     EDIÇÃO DE DESENVOLVIMENTO",12,MUTED)
+	button(size.x-264,size.y-125,232,43,"O pão de amanhã","bread_demo")
 	button(size.x-264,size.y-72,232,45,"Visitar vila demonstrativa","demo",true,16)
 
 func icon(x: float,y: float,key: String) -> void:

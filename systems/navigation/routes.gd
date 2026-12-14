@@ -6,6 +6,8 @@ var bridges := []
 var obstacles := {}
 var roads := []
 var usec := 0
+var last_mask := PackedInt32Array()
+var last_access := true
 
 func _init() -> void:
 	grid.region = Rect2i(-500,-500,1001,1001)
@@ -15,7 +17,40 @@ func _init() -> void:
 	grid.update()
 	grid.fill_solid_region(Rect2i(33,-500,11,1001))
 
+func accessible(b: Dictionary,sites: Array,people: Array,force: bool) -> bool:
+	if b.kind=="road": return true
+	var mask := PackedInt32Array()
+	if b.kind!="bridge":
+		var r := float(Catalog.ITEMS[b.kind][1])-0.45
+		var p: Vector2 = b.pos
+		for x in range(floori(p.x-r),ceili(p.x+r)+1):
+			for y in range(floori(p.y-r),ceili(p.y+r)+1):
+				if p.distance_to(Vector2(x,y))<r and not grid.is_point_solid(Vector2i(x,y)): mask.append((y+500)*1001+x+500)
+	mask.append(int((b.door.y+500)*1001+b.door.x+500))
+	if not force and mask==last_mask: return last_access
+	last_mask = mask
+	var changed: Array[Vector2i] = []
+	for i in mask.size()-1:
+		var cell := Vector2i(mask[i]%1001-500,floori(mask[i]/1001.0)-500)
+		grid.set_point_solid(cell)
+		changed.append(cell)
+	var check := [b.door]
+	for site in sites:
+		if site.kind!="road": check.append(site.door)
+	if force:
+		for c in people:
+			check.append(c.pos.round())
+			if c.task=="levy": check.append(c.target.round())
+	last_access = true
+	for d in check:
+		if grid.is_point_solid(Vector2i(d)) or grid.get_id_path(Vector2i(d),Vector2i(Catalog.HUB)).is_empty():
+			last_access = false
+			break
+	for cell in changed: grid.set_point_solid(cell,false)
+	return last_access
+
 func add(b: Dictionary) -> void:
+	last_mask.clear()
 	var p: Vector2 = b.pos
 	if b.kind == "bridge":
 		if b.progress >= 1:

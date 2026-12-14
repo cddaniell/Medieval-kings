@@ -15,4 +15,8 @@ Movimento em células com interpolação visual. Sem evitação mútua, filas es
 
 ## Representação visual em 0.2
 
-As pessoas mantêm o identificador e alternam entre seis modelos importados conforme o resto da divisão desse identificador por seis. Um modelo pode aparecer em várias famílias. Os nomes continuam independentes da aparência. A posição lógica avança em passos e a apresentação interpola o movimento. O saco de carga acompanha a existência de material em trânsito. A pose de trabalho é compartilhada e ainda falta contato preciso com os objetos. A fauna percorre pequenos circuitos locais, sem alterar saldos ou ocupar vagas.
+As pessoas mantêm o identificador e alternam entre seis modelos importados conforme o resto da divisão desse identificador por seis. Um modelo pode aparecer em várias famílias. Os nomes continuam independentes da aparência. A posição lógica avança em passos e a apresentação interpola o movimento. Desde 0.3, cada lote determina o volume nas mãos. A família de gestos de trabalho varia com o ofício. Ainda falta contato preciso com objetos. A fauna percorre pequenos circuitos locais, sem alterar saldos ou ocupar vagas.
+
+## Serviço público e retorno em 0.3
+
+As tarefas return e levy excluem a pessoa da lista de trabalhadores livres. Uma devolução carrega o lote até o centro e aguarda se o depósito estiver lotado. Uma convocação seleciona apenas moradores livres e sem carga. A primeira pessoa da lista é o comandante. Trabalhos ocupados precisam ser encerrados pelo jogador. Após o retorno, a pessoa segue para casa e pode receber outra profissão. O visual da coluna é derivado das posições da companhia. Os moradores do outro lado da ponte são representações regionais limitadas, sem inventários locais duplicados.

@@ -122,7 +122,7 @@ func basket(p: Vector3,r: float,c: Color,variant: int) -> void:
 		rock(a,Vector3(size,size*(0.8 if variant==1 else 1.0),size*(1.52 if variant==1 else 1.0)),c.darkened(i%5*0.056),i*0.55)
 		if variant!=1: beam(a,a+Vector3(0.01,size*0.65,0),0.016,BEAM)
 
-func stall() -> void:
+func stall(display := true) -> void:
 	for x in [-1.86,1.86]:
 		for z in [-1.12,1.17]:
 			beam(Vector3(x,-0.18,z),Vector3(x*1.015,2.82,z),0.132,OAK)
@@ -152,7 +152,8 @@ func stall() -> void:
 		box(Vector3(j*0.158-1.74,0.38,1.46),Vector3(0.15,0.9,0.076),LOG.darkened(j%4*0.06))
 	for y in [0.12,0.74]: box(Vector3(0,y,1.51),Vector3(3.82,0.093,0.1),OAK)
 	box(Vector3(0,0.856,1),Vector3(4.0,0.09,1.16),DUST)
-	for i in 5: basket(Vector3(i*0.734-1.47,0.9,1.12),0.344,[Color("b02c20"),STRAW,Color("87952c"),Color("d37529"),Color("733235")][i],i)
+	if display:
+		for i in 5: basket(Vector3(i*0.734-1.47,0.9,1.12),0.344,[Color("b02c20"),STRAW,Color("87952c"),Color("d37529"),Color("733235")][i],i)
 	for i in 5:
 		var p := Vector3(1.46-i*0.21,2.49,1.28)
 		beam(p,p-Vector3.UP*0.32,0.021,DUST)
@@ -264,7 +265,7 @@ func model(kind: String, id: int, stage := 2) -> ArrayMesh:
 	if stage<2 and kind not in ["road","bridge"]:
 		cottage(kind,id,stage)
 	elif kind=="camp": tent([LINEN,Color("d1ac72"),Color("ca895a")][id%3])
-	elif kind=="market": stall()
+	elif kind=="market": stall(id!=7)
 	elif kind=="mill": windmill()
 	elif kind=="well": fountain()
 	elif kind=="quarry":

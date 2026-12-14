@@ -1,5 +1,14 @@
 # Histórico
 
+## 0.3.0 • Da aldeia à coroa • 14 de dezembro de 2026
+
+- Pelagem pintada diretamente na malha, correção de encaixes e revisão geométrica reproduzível nas poses geradas pelo jogo.
+- Transferência de peso ao parar, gestos de trabalho, volumes de carga, bancas e acompanhamento de entregas.
+- Carta dos Amieiros, perfis de dificuldade, três vizinhos, acordos, domínio, companhia, desfecho estratégico, paz e lealdade.
+- Missão O pão de amanhã, validação de caminhos, cancelamento e demolição condicionada.
+- Teclas editáveis, isolamento de demonstrações e formato de salvamento 2. Leitura preservada do formato anterior.
+- Correções de recuperação, temporizador, reserva para imigração, referências de trabalho e projetos inválidos.
+
 ## 0.2.0 • The Living Valley • 14 de dezembro de 2026
 
 - Novo protagonista com capa bordada e seis aparências de moradores. Esqueletos, caminhada, corrida, salto e gestos de trabalho e transporte.
