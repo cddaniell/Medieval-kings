@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.6.0 • Vozes do vale • 19 de dezembro de 2026
+
+- Novo corte e bordado no véu, volumes faciais variados, piscadas e saudação.
+- Conversa em terceira pessoa com diagnóstico simples de abastecimento.
+- Escudos e espadas ligados às mãos, guarda e golpe associados à campanha.
+- Silhuetas para sombras de edifícios e troca de detalhes por distância.
+
 ## 0.5.0 • Chuva no vale • 19 de dezembro de 2026
 
 - Relevo, rugosidade e oclusão de materiais de estrada, pasto, madeira, alvenaria e palha. Mipmaps locais corrigidos.

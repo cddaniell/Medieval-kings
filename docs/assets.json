@@ -156,13 +156,13 @@
     "id": "assets/characters/beatriz.glb",
     "category": "characters",
     "format": "glb",
-    "size": 566360,
-    "sha256": "b2da444567884d284d0266904c264bb9e2c157fecc6c76492826b79a96028a5e",
+    "size": 566660,
+    "sha256": "752590d829c2918a5d1ce23319dc1529426d1b71ec9559ce9459a66e14d2545b",
     "meshes": {
       "beatrizMesh": 14178
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -170,13 +170,13 @@
     "id": "assets/characters/founder.glb",
     "category": "characters",
     "format": "glb",
-    "size": 1416888,
-    "sha256": "02449a86ff59c458880e1bcbbbf19d951744861a3ec2c494bfd19353652248c5",
+    "size": 1417188,
+    "sha256": "5f761bbc05067397c52bc97eb3d30125a6e4436b454f8d9aed5b17dfaa35516d",
     "meshes": {
       "founderMesh": 33612
     },
     "bones": [
-      20
+      22
     ],
     "rights": "Kings Medieval • original"
   },
@@ -184,13 +184,13 @@
     "id": "assets/characters/gil.glb",
     "category": "characters",
     "format": "glb",
-    "size": 716464,
-    "sha256": "c8f48dcd9fa483c163bb7012638b295da0463f70470189a004ed17ee42748e88",
+    "size": 716764,
+    "sha256": "d74de391291d0f0e93615aa49ee9b45b2ad03afdab4cf45585361c5833fe63dc",
     "meshes": {
       "gilMesh": 17512
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -198,13 +198,13 @@
     "id": "assets/characters/guard0.glb",
     "category": "characters",
     "format": "glb",
-    "size": 680520,
-    "sha256": "baadd07f7e86de9c9937acac2571f65f47a2d318ca0fc6af70dcca78209821e6",
+    "size": 808148,
+    "sha256": "03d6a10e1749415ff28a191e6b3f3d2e5dc2a0124b0fe4db71d588a3832b11aa",
     "meshes": {
-      "guard0Mesh": 16564
+      "guard0Mesh": 19662
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -212,13 +212,13 @@
     "id": "assets/characters/guard1.glb",
     "category": "characters",
     "format": "glb",
-    "size": 630084,
-    "sha256": "95183d4ce73ed5c3d08d398e2fbe0b5ea10d2e48fe05b980456c2b1dad50de86",
+    "size": 757716,
+    "sha256": "d452ce91729f87a2def57843abf145d49d9c13182fdd84e6fe8ab30066e23004",
     "meshes": {
-      "guard1Mesh": 15572
+      "guard1Mesh": 18670
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -226,13 +226,13 @@
     "id": "assets/characters/ines.glb",
     "category": "characters",
     "format": "glb",
-    "size": 700828,
-    "sha256": "1159a04c583c5e835dba7cfa396aa7f71c57cd3049215ace14c9b84d84f63d7b",
+    "size": 701124,
+    "sha256": "90c3522606ae490ca0fc0b5a26f70000de6a342c65509775f3ffb67d2c4d201a",
     "meshes": {
       "inesMesh": 17348
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -240,13 +240,13 @@
     "id": "assets/characters/leonor.glb",
     "category": "characters",
     "format": "glb",
-    "size": 559216,
-    "sha256": "52c70ae6ddd87b711a0fe63a0a65d0459af6c91208e0921e38a0305d3fc61c87",
+    "size": 661136,
+    "sha256": "566abe97c1358b4e3a30d3bf72bd210a10c2282ba8ed3ac82cc0e809c7abe718",
     "meshes": {
-      "leonorMesh": 13980
+      "leonorMesh": 16644
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -254,13 +254,13 @@
     "id": "assets/characters/levy0.glb",
     "category": "characters",
     "format": "glb",
-    "size": 630076,
-    "sha256": "b9dc9da5a9dbeb973fee67939a2bdebe786f7d144ddca776d2df5898ad493e46",
+    "size": 757712,
+    "sha256": "880d9251fbaf3fd6288ec49dc51093453dabf9537db1cd06f2d12f72410609b6",
     "meshes": {
-      "levy0Mesh": 15572
+      "levy0Mesh": 18670
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -268,13 +268,13 @@
     "id": "assets/characters/levy1.glb",
     "category": "characters",
     "format": "glb",
-    "size": 680512,
-    "sha256": "4af397e46256225e78574e9fe5f17e3907a5ed4479b454d30ba4783099681243",
+    "size": 808144,
+    "sha256": "42e71df99fffb224e75b8160f721329e9124f6f3d9a3f2eb103a17abee060b77",
     "meshes": {
-      "levy1Mesh": 16564
+      "levy1Mesh": 19662
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -282,13 +282,13 @@
     "id": "assets/characters/levy2.glb",
     "category": "characters",
     "format": "glb",
-    "size": 630076,
-    "sha256": "95c9de352154c937d03fe8493d7fd4c84db7cd90976e750b2ba1869c942cd16e",
+    "size": 757712,
+    "sha256": "f41676b0049d7c46f7cff7a9eaf02d2ec502195c5b1e848129bfd70d5f9b3ebb",
     "meshes": {
-      "levy2Mesh": 15572
+      "levy2Mesh": 18670
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -296,13 +296,13 @@
     "id": "assets/characters/levy3.glb",
     "category": "characters",
     "format": "glb",
-    "size": 620732,
-    "sha256": "25c4bed9583809f30157eef775f7011311ca6942d973b9d5a61113b4c82d0852",
+    "size": 748360,
+    "sha256": "5842df024e78fe363ec99e24d2ed34faa02a7c24232c5b709a410ddcf6134842",
     "meshes": {
-      "levy3Mesh": 15380
+      "levy3Mesh": 18478
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -310,13 +310,13 @@
     "id": "assets/characters/levy4.glb",
     "category": "characters",
     "format": "glb",
-    "size": 630076,
-    "sha256": "6185cdf213bb63d841a3272487817eb22af3e8d7d552b22e393e34d30bc455fa",
+    "size": 757712,
+    "sha256": "0728cf767616775ae79617e660415d32dfae75b514ad8deaf92a9b1076db6b98",
     "meshes": {
-      "levy4Mesh": 15572
+      "levy4Mesh": 18670
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -324,13 +324,13 @@
     "id": "assets/characters/levy5.glb",
     "category": "characters",
     "format": "glb",
-    "size": 680512,
-    "sha256": "3cb03d04592a92738a96e5cb8c12cb484e38590d065284a8553d850530217a4f",
+    "size": 808144,
+    "sha256": "5a0ae4a8c78c5f1f022e175a649ee9d848c0be5b51dffed8e11d2653fa24d1c5",
     "meshes": {
-      "levy5Mesh": 16564
+      "levy5Mesh": 19662
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -338,13 +338,13 @@
     "id": "assets/characters/martim.glb",
     "category": "characters",
     "format": "glb",
-    "size": 608156,
-    "sha256": "af2a6260535f5a057665b4537932024cdd240fd6628a73146a4f70edc1b28f25",
+    "size": 608456,
+    "sha256": "289edcc8aa98717ee6c3dc447ee4a9cb6967a6cac24aad494d74cf60de51257e",
     "meshes": {
       "martimMesh": 14926
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },
@@ -352,13 +352,13 @@
     "id": "assets/characters/tome.glb",
     "category": "characters",
     "format": "glb",
-    "size": 548640,
-    "sha256": "99a2e8d44355e155be128217e6fe5b1d71f9b20f908d20c81bf6d8d8126632cf",
+    "size": 548940,
+    "sha256": "c26f50a6ffb78938606da69a474cdad8ab98585e28f8a3ed216cb24dd12209cd",
     "meshes": {
       "tomeMesh": 13712
     },
     "bones": [
-      17
+      19
     ],
     "rights": "Kings Medieval • original"
   },

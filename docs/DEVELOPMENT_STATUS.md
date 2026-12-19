@@ -1,3 +1,21 @@
+# Kings Medieval 0.6.0 • Vozes do vale
+
+19 de dezembro de 2026. Protótipo offline em português brasileiro, Godot 4.7.2 Compatibility.
+
+## Entregue e testado
+
+Quinze modelos humanos reconstruídos a partir do arquivo de geração em Blender. O véu de Leonor deixava partes das sobrancelhas encobertas. A abertura agora acompanha as laterais do rosto. Sete bases variam em mandíbula, boca, olhos, projeção do nariz e marcas de idade. Os dois grupos armados usam escudos de cores próprias. Uma primeira pose inclinava a superfície para cima. Ajustamos a rotação do punho e repetimos as capturas.
+
+O comando F consulta um morador próximo. As falas usam os dados da simulação. O teste valida, entre outros casos, a falta e a reposição de farinha na padaria sem alterar o estado do mundo pela conversa. A fala é uma resposta curta em texto. Não há dublagem ou conversas ramificadas.
+
+As dezesseis rotinas em tools/check.sh concluíram com código zero. TEST_RUN.txt registra a execução. No Linux a janela abriu com o menu 0.6.0 em Xvfb. O primeiro teste automático com --verbose atingiu o limite de 65 segundos ao solicitar fechamento. Repetido em modo normal após nove segundos de inicialização, fechou pela janela com código zero. A causa do primeiro atraso não foi isolada. O driver da tela virtual não aceita a alteração de V-Sync. A exportação Windows iniciou em Wine sem interface por 75 quadros e encerrou com código zero. O serviço Bluetooth do Wine não iniciou. Não houve teste em Windows nativo.
+
+## Limites desta versão
+
+A prévia Atelie.mp4 mostra as mesmas malhas e animações do jogo em uma cena de teste com câmera próxima e luz fixa. Não é uma medição em tempo real. Não há captura facial, colisão entre armas ou garantia contra toda interpenetração. O acionamento do golpe é visual e preserva o cálculo estratégico. O teste gráfico curto indica queda no tempo médio e piora no pico. Validar estabilidade, transições de detalhe, sombras e encerramento em computadores físicos. Ver PERFORMANCE_06.md e MOVEMENT.md. A fauna, a montaria e a campanha conservam as limitações da versão anterior.
+
+---
+
 # Kings Medieval 0.5.0 • Chuva no vale
 
 19 de dezembro de 2026. Protótipo offline para Windows e Linux. O conteúdo da versão anterior permanece no jogo.

@@ -25,8 +25,8 @@ func run() -> void:
 			assert(state.people[building.worker].job==building.id and building.total>0)
 			posts[building.kind] = building.worker
 	assert(posts.size()==Catalog.JOBS.size())
-	assert(game.hero.rig.get_bone_count()==20 and game.crowd.size()==28)
-	for person in game.crowd: assert(person.rig.get_bone_count()==17)
+	assert(game.hero.rig.get_bone_count()==22 and game.crowd.size()==28)
+	for person in game.crowd: assert(person.rig.get_bone_count()==19)
 	var species := {}
 	for animal in game.valley.fauna.flock: species[animal.species] = true
 	assert(species.size()==13 and game.valley.fauna.flock.size()==28)

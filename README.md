@@ -1,15 +1,19 @@
 # KINGS MEDIEVAL
-### Chuva no vale · 0.5.0 · protótipo jogável em português brasileiro
+### Vozes do vale · 0.6.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
+
+## O que experimentar nesta versão
+
+Na vila demonstrativa, aproxime-se de um morador a pé. Use **F** quando aparecer o nome dele. A resposta considera o trabalho, o carregamento e a disponibilidade atual de materiais. A simulação continua enquanto a mensagem aparece. Para observar os uniformes, vá ao outro lado do rio ou convoque tropas no mapa político. Na visão de perto, observe as expressões, os escudos e as cores de cada grupo.
 
 ## Jogar
 
 Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86-64 abra `KingsMedieval.x86_64`. Mantenha o arquivo `.pck` de mesmo nome ao lado do executável. A versão de desenvolvimento não possui assinatura digital. O renderizador Compatibility requer driver OpenGL 3.3 ou equivalente. Para reduzir o custo gráfico, abra **Configurações** e clique em **Qualidade gráfica** até chegar a **Ultra Performance**. A primeira execução usa **Balanced**. Em **Configurações → Imagem**, veja a sugestão para seu adaptador, ajuste a escala 3D ou compare os materiais com PBR desligado. A largura selecionada vale para a janela 16∶9. A opção Atual preserva o tamanho corrente.
 
-Para ver a atualização, escolha **Visitar vila demonstrativa**, siga a estrada até o moinho e segure **Ctrl** para andar agachado. Em **Esc → Configurações → Imagem → Clima**, alterne entre Natural, Limpo, Chuva e Neve. Volte à partida e espere alguns segundos para a luz e o chão reagirem. Partículas ficam perto do solo. O clima visual forçado não altera a estação agrícola.
+Para ver o clima, escolha **Visitar vila demonstrativa**, siga a estrada até o moinho e segure **Ctrl** para andar agachado. Em **Esc → Configurações → Imagem → Clima**, alterne entre Natural, Limpo, Chuva e Neve. Volte à partida e espere alguns segundos para a luz e o chão reagirem. Partículas ficam perto do solo. O clima visual forçado não altera a estação agrícola.
 
-A versão usa cinco materiais CC0 do Poly Haven. Autores, URLs e hashes acompanham o jogo em `polyhaven.json`. No código-fonte, consulte `docs/VISUAL_IDENTITY.md`, `docs/polyhaven.json` e `docs/PERFORMANCE_05.md`.
+A versão usa cinco materiais CC0 do Poly Haven. Autores, URLs e hashes acompanham o jogo em `polyhaven.json`. No código-fonte, consulte `docs/VISUAL_IDENTITY.md`, `docs/polyhaven.json` e `docs/PERFORMANCE_06.md`.
 
 ## A cidadela do vale
 
@@ -53,7 +57,8 @@ No menu, escolha **A cidadela do vale** para entrar na vila fortificada no dia 7
 | V ou Tab | Alternar entre personagem e vista aérea. Arraste o botão direito para girar e inclinar |
 | M | Abrir ou fechar o mapa político |
 | B | Construir edificações e muralhas |
-| E ou F | Inspecionar a construção próxima |
+| E | Inspecionar a construção próxima ou interagir com o portão |
+| F | Conversar com um morador a até 2,75 m. Sem moradores próximos, repete a ação de E |
 | 1, 2, 3, 4 | Simulação em 1×, 2×, 5× ou 10×. Um dia dura 240 segundos em 1× |
 | Q | Voltar, parar de seguir ou abandonar uma prévia |
 | Esc | Fechar o painel atual ou abrir a pausa |

@@ -7,7 +7,7 @@ const CAST := [
 	preload("res://assets/characters/ines.glb"),preload("res://assets/characters/tome.glb"),
 	preload("res://assets/characters/beatriz.glb"),preload("res://assets/characters/gil.glb")
 ]
-# All eight uniforms bind to the same 17 local bones as the civilian.
+# All eight uniforms bind to the same 19 local bones as the civilian.
 static var uniforms := {}
 var face_other := 0
 var identity := -1
@@ -33,6 +33,10 @@ var hem := 0.0
 var last_pose := Vector2.ZERO
 var interval := 0.0
 var avoidance := Vector2.ZERO
+var guard := 0.0
+var clash := 0.0
+var greeting := 0.0
+var express := true
 var breath := 0.0
 var effort := 0.0
 var laden := 0.0
@@ -203,6 +207,21 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	laden = lerpf(laden,float(pack.visible),blend)
 	effort = lerpf(effort,float(task in ["work","build"] and pace<0.12),blend)
 	breath += dt
+	greeting = maxf(0.0,greeting-dt)
+	if express:
+		# Close quickly and ease out. Vary the interval and phase between people.
+		var period := 3.1+0.74*sin(identity*2.41)
+		var tick := fposmod(breath+0.32*sin(breath*0.71),period)
+		var blink := smoothstep(0.02,0.09,tick)*(1.0-smoothstep(0.11,0.235,tick))
+		rig.set_bone_pose_scale(joints.Lids,Vector3(1.0,1.0-0.94*blink,1.0))
+		var brow := rig.get_bone_rest(joints.Brow).origin
+		brow.y += 0.0007*sin(breath*1.7)-0.001*blink+0.0024*sin(PI*greeting/1.8)
+		rig.set_bone_pose_position(joints.Brow,brow)
+	guard = lerpf(guard,float(colours!=0),blend)
+	clash = lerpf(clash,float(colours!=0 and face_other!=0),blend)
+	var beat := fposmod(breath*(0.58+0.04*sin(identity)),1.0)
+	var pull := smoothstep(.04,.33,beat)*(1.0-smoothstep(.33,.46,beat))*clash
+	var cut := smoothstep(.33,.49,beat)*(1.0-smoothstep(.49,.86,beat))*clash
 	var weight := gait.travel
 	var run := gait.running
 	var air := gait.in_air
@@ -221,16 +240,17 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	var lean := 0.39*duck+weight*(0.061+0.164*run)+0.145*air+exert*0.31+0.11*laden
 	lean += gait.impact*0.156-0.105*gait.braking+0.022*(gait.coast-weight)
 	for i in 2: gait.foot(i,position,basis,body.scale.x,grounded)
+	lean += 0.11*cut-0.048*pull
 	var pelvis := gait.pelvis(balance,exert)
-	pelvis.y -= duck*0.245
+	pelvis.y -= duck*0.245+0.055*clash+0.028*cut
 	if dt>0:
 		pelvis.y = move_toward(body.position.y,pelvis.y,dt*(1.32 if gait.impact<0.1 else 2.6))
 	body.position = pelvis
 	var hips := Quaternion.from_euler(Vector3(0.0,0.084*twist+0.032*balance,0.025*weight*sin(cycle)-0.031*balance))
 	rig.set_bone_pose_rotation(joints.Hips,hips)
-	pose("Spine",-lean-0.011*inhale,-0.19*twist+0.05*exert+0.178*reach+gait.turn*0.18,0.044*balance-0.032*weight*sin(cycle)+gait.turn*weight*0.14)
+	pose("Spine",-lean-0.011*inhale,0.38*pull-0.31*cut-0.19*twist+0.05*exert+0.178*reach+gait.turn*0.18,0.044*balance-0.032*weight*sin(cycle)+gait.turn*weight*0.14)
 	var look := sin(breath*0.91+1.4)*smoothstep(0.15,0.88,sin(breath*0.57))
-	pose("Head",lean*0.61-0.27*effort+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
+	pose("Head",0.12*sin(greeting*TAU)*sin(PI*greeting/1.8)+lean*0.61-0.27*effort+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
 	if founder:
 		cape = lerpf(cape,-0.092-0.15*weight-0.32*run-0.18*air+0.09*gait.braking,1.0-exp(-dt*8.0))
 		hem = lerpf(hem,cape*0.61-0.044-0.15*gait.coast,1.0-exp(-dt*5.0))
@@ -254,3 +274,17 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 		pose("Elbow"+side,lerpf(elbow,1.16,laden),-0.13*signum,-signum*(0.28*laden+0.063*weight))
 		pose("Hand"+side,-0.067+0.095*swing+0.045*inhale,signum*0.057,-signum*(0.041+0.092*run))
 		pose("Fingers"+side,0.0,0.0,-signum*(0.34+0.98*run+0.18*laden+0.051*inhale))
+
+		if guard>0.001:
+			var left := i==0
+			var arm := 0.12+0.39*clash-0.16*cut if left else 0.04+0.17*clash+0.59*pull+0.9*cut
+			var bend := 0.73+0.38*clash if left else 0.39+0.54*clash+0.31*pull-0.68*cut
+			blend_joint("Arm"+side,Vector3(arm+0.14*swing,0,signum*(0.13+0.12*pull)),guard)
+			blend_joint("Elbow"+side,Vector3(bend,0,0),guard)
+			blend_joint("Hand"+side,Vector3(-0.63*cut-0.5*guard if not left else -0.1,0.24 if left else 0.0,-1.04 if left else 0.0),guard)
+			blend_joint("Fingers"+side,Vector3(0,0,-signum*1.27),guard)
+
+func blend_joint(key: String, target: Vector3, amount: float) -> void:
+	var id: int = joints[key]
+	var source := rig.get_bone_pose_rotation(id)
+	rig.set_bone_pose_rotation(id,source.slerp(Quaternion.from_euler(target),amount))

@@ -10,6 +10,7 @@ var clearings := {}
 var wall_clearings := {}
 var trunks := {}
 var structures := {}
+var shadow_material := StandardMaterial3D.new()
 var wheels := []
 var lamps: Array[OmniLight3D] = []
 var weather := preload("res://scenes/world/weather.gd").new()
@@ -163,7 +164,7 @@ func stream(center: Vector2) -> void:
 				node.visibility_range_end = 200.0 if id==6 else 40.0+tier*13.0
 			batch.add_child(node)
 			if id<5:
-				node.visibility_range_end = 68+tier*16
+				node.visibility_range_end = 34+tier*15
 				var far_node := MultiMeshInstance3D.new()
 				var far_batch := MultiMesh.new()
 				far_batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -172,7 +173,7 @@ func stream(center: Vector2) -> void:
 				for j in points.size(): far_batch.set_instance_transform(j,points[j])
 				far_node.multimesh = far_batch
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				far_node.visibility_range_begin = 68+tier*16
+				far_node.visibility_range_begin = 34+tier*15
 				batch.add_child(far_node)
 
 func clear_walls(walls: Array) -> void:
@@ -285,7 +286,15 @@ func sync(buildings: Array) -> void:
 			Craft.TIMBER_HOUSE.new(batch,b.kind,b.id).silhouette()
 			proxy.mesh = batch.mesh()
 			node.add_child(proxy)
-			node.visibility_range_end = 44.0+tier*12
+			# One coarse, opaque silhouette casts the roof and wall shadows across both LODs.
+			var shadow := MeshInstance3D.new()
+			shadow.mesh = proxy.mesh
+			shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			shadow.material_override = shadow_material
+			node.add_child(shadow)
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			node.visibility_range_end = 24.0+tier*10
 			proxy.visibility_range_begin = node.visibility_range_end
 			node.set_meta("proxy",proxy)
 		if b.kind=="mill" and stage==2:
@@ -304,7 +313,7 @@ func refresh() -> void:
 	previous = Vector2i(999,999)
 	for node in structures.values():
 		if node.has_meta("proxy"):
-			node.visibility_range_end = 44.0+tier*12
+			node.visibility_range_end = 24.0+tier*10
 			node.get_meta("proxy").visibility_range_begin = node.visibility_range_end
 
 func animate(dt: float) -> void:

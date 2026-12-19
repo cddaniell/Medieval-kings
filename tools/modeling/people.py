@@ -166,6 +166,8 @@ class Atelier:
         self.bone("Hips",(0,0,.928),None)
         self.bone("Spine",(0,0,1.04),"Hips")
         self.bone("Head",(0,.012,1.535),"Spine")
+        self.bone("Lids",(0,.098,1.700),"Head")
+        self.bone("Brow",(0,.100,1.712),"Head")
         for side,s in [("L",1),("R",-1)]:
             self.bone("Thigh"+side,(s*.102,0,.928),"Hips")
             self.bone("Knee"+side,(s*.105,.013,.508),"Thigh"+side)
@@ -283,7 +285,13 @@ class Atelier:
         self.gem((-.305,.006,.951),(.006,.011,.011),GOLD)
     def face(self):
         self.sign="Head"
-        neck=.008
+        start=len(self.verts)
+        # Width at the jaw, mouth fullness, eye spacing, nose projection and age.
+        jaw,mouth,spacing,bridge,age=[
+            (1.08,1,.96,1.00,.36),(.95,1.12,.98,.85,.18),
+            (1.14,.96,1.03,1.16,.61),(1.03,.95,.93,.90,.39),
+            (1.10,1.13,.92,1.24,.79),(.94,1.03,1.05,.82,.28),
+            (.97,.94,1.02,1.18,.97)][self.person]
         # Malar bones, eyesockets, temples, chin and brow are shaped on the skull.
         def sculpt(p,c,a,v):
             x,y,z=p
@@ -298,7 +306,10 @@ class Atelier:
             x*=1-(.13 if self.female else .045)*ramp(1.69,1.58,z)
             c=shade(c,.76+.24*max(0,sin(a))+.045*cos(13*a)*f)
             blush=shade(fade(c,"b24736",cheek*.41),1-socket*.44+brow*.04)
-            return (x,y,z),blush
+            hollow=exp(-((z-1.652)/.025)**2-((abs(x)-.061)/.018)**2)*f
+            fold=exp(-((abs(x)-.024-(1.65-z)*.37)/.006)**2-((z-1.64)/.023)**2)*f
+            y-=age*(hollow*.007+fold*.003)
+            return (x,y,z),shade(blush,1-age*(.21*fold+.16*hollow+.31*socket))
         self.form([(1.57,.022,.043,0,.051,.56),(1.582,.045,.07,0,.033,.81),
                    (1.602,.068,.082,0,.022,.92),(1.629,.078,.087,0,.018),
                    (1.659,.083,.092,0,.013),(1.681,.092,.098,0,.009,1.075),
@@ -317,6 +328,7 @@ class Atelier:
         for s in [-1,1]:
             self.gem((s*.016,.114,1.655),(.008,.01,.006),self.skin,7,4)
             self.gem((s*.012,.124,1.653),(.004,.003,.002),"5f392d",6,3)
+            self.sign="Lids"
             # almond shaped eyes, irises, catchlights, upper lid and expressive brows
             self.gem((s*.038,.093,1.701),(.017,.009,.0066),"cdb79d",14,8)
             self.cord([(s*.019,.1,1.696),(s*.033,.101,1.694),(s*.046,.099,1.694),(s*.056,.094,1.7)],
@@ -328,8 +340,10 @@ class Atelier:
             self.gem((s*.037+.0019,.1045,1.703),(.0014,.00075,.0014),"fff7db",5,3)
             self.cord([(s*.017,.101,1.698),(s*.026,.104,1.706),(s*.04,.1015,1.708),
                        (s*.054,.095,1.706),(s*.061,.09,1.702)],[.001,.0017,.002,.0017,.0005],DARK,4)
+            self.sign="Brow"
             self.cord([(s*.017,.109,1.72),(s*.032,.11,1.723),(s*.05,.101,1.726),(s*.069,.079,1.716)],
                       [.0025,.004 if self.female else .006,.005,.001],self.hair,6)
+            self.sign="Head"
             self.gem((s*.091,.001,1.667),(.017,.017,.034),shade(self.skin,.78),7,5)
             self.gem((s*.096,.013,1.671),(.010,.006,.023),fade(self.skin,"974439",.7),7,4)
             if self.hero:
@@ -351,6 +365,16 @@ class Atelier:
             for s in [-1,1]:
                 self.cord([(0,.109,1.639),(s*.016,.111,1.639),(s*.03,.103,1.631),(s*.041,.099,1.615)],[.005,.009,.008,.002],self.hair,7)
             self.gem((0,.095,1.57),(.036,.015,.037),self.hair)
+        # Deform attached details with the same continuous field as the skull.
+        for i in range(start,len(self.verts)):
+            x,y,z=self.verts[i]
+            front=ramp(.04,.10,y)
+            x*=1+(jaw-1)*ramp(1.682,1.592,z)
+            x*=1+front*((mouth-1)*exp(-((z-1.627)/.016)**2)
+                        +(spacing-1)*exp(-((z-1.703)/.024)**2))
+            y+=(bridge-1)*max(0,y-.105)*exp(-((z-1.665)/.025)**2)
+            z+=front*.003*(self.person%3-1)*ramp(.012,.055,abs(x))*exp(-((z-1.723)/.012)**2)
+            self.verts[i]=(x,y,z)
         if not self.uniform:self.locked_hair()
     def locked_hair(self):
         # Separate groups of curled locks with darker roots and lighter ridges.
@@ -398,9 +422,14 @@ class Atelier:
             self.band(1.782,0,0,.122,.13,.005,SEAM,21)
         elif self.person==1:
             def wrap(p,col,a,v):
-                f=clamp((1.78-p[2])/.18)
-                return (p[0],p[1],p[2]+.172*sin(a)*f),shade(col,1+.14*sin(a*14))
-            self.form([(1.578,.12,.136),(1.706,.119,.13),(1.808,.099,.109),(1.838,.072,.085),(1.857,.023,.032)],IVORY,20,sculpt=wrap)
+                # Keep every fold above the brow at the front, behind the cheek at the sides.
+                f=ramp(1.808,1.578,p[2])
+                opening=ramp(.36,.81,sin(a))
+                opening=opening*opening*(3-2*opening)
+                pleat=.005*cos(14*a+.2)*f
+                return (p[0]+pleat*cos(a),p[1]+pleat*sin(a),p[2]+f*(.181*opening-.074*max(0,-sin(a)))),shade(col,.83+.17*sin(a*14))
+            self.form([(1.578,.12,.136),(1.706,.119,.13),(1.808,.114,.126),(1.844,.084,.095),(1.863,.023,.032)],"ceb895",56,sculpt=wrap)
+            self.cord([wrap((.12*cos(a),.136*sin(a),1.578),IVORY,a,0)[0] for a in [tau*k/84 for k in range(85)]],.0035,"a68451",6)
             self.gem((0,-.109,1.644),(.06,.058,.044),IVORY)
         elif self.person==4:
             self.form([(1.737,.106,.123),(1.774,.115,.126),(1.833,.124,.13,-.014,-.017),(1.872,.088,.083,-.019,-.024),(1.886,.031,.03,-.021,-.021)],RED_D,16)
@@ -550,6 +579,35 @@ class Atelier:
                       .029,OAK,8,.23)
         elif self.person in [1,4,6]:
             self.form([(1.429,.184,.16),(1.445,.196,.159),(1.531,.11,.106),(1.564,.083,.098)],IVORY if self.female else "73503c",18)
+    def kit(self):
+        # Fittings and blade share the hand weights, including during uniform swaps.
+        self.sign="HandR"
+        x,z=-.284,.81
+        self.cord([(x,-.077,z),(x,.121,z)],.016,OAK,9)
+        self.metal=True
+        self.gem((x,-.079,z),(.029,.022,.029),BRONZE,10,6)
+        self.cord([(x,.138,z-.119),(x,.112,z),(x,.138,z+.119)],[.009,.018,.009],GOLD,8)
+        def blade(u,v):
+            w=[.028,.025,.018,.001][round(3*v)]
+            y=[.115,.28,.696,.804][round(3*v)]
+            return (x+.008*sin(u*tau),y,z+w*cos(u*tau)),("c6cacc" if u in (0,.5) else "7d8694"),(u,v),None
+        self.surface(8,3,blade)
+        self.metal=False
+        self.sign="HandL"
+        self.cord([(.377,.044,.884),(.308,.044,.839),(.306,.044,.784),(.377,.044,.736)],.017,LEATHER,8)
+        def point(a,r,offset=0):
+            return (.426-.047*r*r+offset,.044+.283*cos(a)*r,.834+.31*sin(a)*r)
+        def disc(u,v):
+            return point(tau*u,v),shade(self.tunic,1.2-.4*v),(u,v),None
+        self.surface(32,5,disc)
+        self.cord([point(tau*i/32,1) for i in range(33)],.016,OAK,7)
+        self.cord([point(tau*i/32,.93,.007) for i in range(33)],.007,self.trims,6)
+        for i in range(8):
+            a=tau*i/8
+            self.cord([point(a,r,.007) for r in [.13,.34,.6,.82]],[.014,.022,.014,.002],self.trims,6)
+        self.metal=True
+        self.gem((.426,.044,.834),(.046,.062,.062),"84827e",14,8)
+        self.metal=False
     def livery(self):
         self.sign="Spine"
         self.form([(1.396,.202,.165,0,0,.54),(1.418,.223,.172),(1.44,.199,.158),(1.5,.14,.134),(1.556,.092,.098)],"464859",26)
@@ -580,7 +638,9 @@ class Atelier:
             self.arm(s)
         self.torso()
         self.face()
-        if self.uniform:self.livery()
+        if self.uniform:
+            self.livery()
+            self.kit()
         else:
             self.hat()
             if self.hero:self.cape()

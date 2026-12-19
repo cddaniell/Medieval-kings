@@ -21,6 +21,7 @@ var auto_timer := 0.0
 var auto_index := 0
 var gate_id := -1
 var near_id := -1
+var neighbor := -1
 var clock := 0.0
 var dragging := false
 var capture_frame := -10
@@ -99,6 +100,7 @@ func start(data: Dictionary = {}) -> void:
 	camera.distance = 3.88
 	camera.pitch = 0.065
 	camera.tilt = 1.05
+	neighbor = -1
 	near_id = -1
 	gate_id = -1
 	ui.hint = ""
@@ -373,7 +375,11 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE:
 				if camera.jump==0 and not camera.overhead: camera.vy = 6.3
 			KEY_E,KEY_F:
-				if gate_id>=0 and not camera.overhead:
+				if key==KEY_F and neighbor>=0 and not camera.overhead and ui.screen=="":
+					var c: Dictionary = sim.s.people[neighbor]
+					ui.toast(c.name+"   •   "+preload("res://systems/population/voices.gd").reply(c,sim.s))
+					crowd[neighbor].greeting = 1.8
+				elif gate_id>=0 and not camera.overhead:
 					ui.toast(Settlement.Walls.toggle(sim,gate_id))
 				elif sim.s.player.distance_to(Vector2(64,-14))<12:
 					sim.open_council(ui.level)
@@ -453,6 +459,7 @@ func villagers(dt: float) -> int:
 		var rate := minf(limit,model.position.distance_to(goal)*5.8)
 		model.position = model.position.move_toward(goal,rate*dt)
 		model.frame_visibility(camera.position,hero.position,not camera.overhead and hero.visible)
+		model.express = dist<12.0
 		if dist<120:
 			model.task = c.task
 			model.trade = sim.s.buildings[c.job].kind if c.job>=0 else ""
@@ -502,6 +509,7 @@ func _process(delta: float) -> void:
 			var p := Vector2(sin(t*0.6)*1.24,cos(t)*10+1)
 			p.x += Land.path_x(p.y)
 			model.visible = c.id<7
+			model.express = true
 			model.face_other = 0
 			model.standard(false)
 			model.dress(0)
@@ -550,6 +558,7 @@ func _process(delta: float) -> void:
 			if rotation_time>0.25: angle += dt*1.8
 		else: rotation_time = 0.0
 		update_plan(get_viewport().get_mouse_position())
+	neighbor = -1
 	near_id = -1
 	ui.hint = ""
 	var nearest := 2.45
@@ -571,6 +580,16 @@ func _process(delta: float) -> void:
 			break
 	delegation.update(sim.s,camera.focus,dt,valley,clock)
 	var count := villagers(dt)
+	if not camera.overhead and ui.screen=="":
+		var nearest_sq := 2.75*2.75
+		for actor in crowd:
+			if not actor.visible or not actor.body.visible: continue
+			var gap := hero.position.distance_squared_to(actor.position)
+			if gap<nearest_sq:
+				neighbor = actor.identity
+				nearest_sq = gap
+		if neighbor>=0:
+			ui.hint = camera.bindings.label(KEY_F)+"    Conversar com "+sim.s.people[neighbor].name
 	var council: Dictionary = sim.s.get("council",{})
 	var captain: Traveler = crowd[council.army[0]] if council and council.army.size()>=6 else null
 	Rider.ride(valley.fauna,3,captain,dt)
