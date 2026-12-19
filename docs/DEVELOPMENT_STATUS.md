@@ -1,3 +1,22 @@
+# Kings Medieval 0.5.0 • Chuva no vale
+
+19 de dezembro de 2026. Protótipo offline para Windows e Linux. O conteúdo da versão anterior permanece no jogo.
+
+## Implementado e conferido
+
+- Materiais para cinco superfícies, quinze mapas CC0 verificados, relevo próximo, estrada úmida, iluminação por cobertura de nuvens, chuva e neve. Tela Imagem e cinco perfis com recomendação heurística por adaptador.
+- Variações de casas e tecidos. Ctrl reduz velocidade, abaixa o corpo e acompanha a altura com a câmera. Tecla fixa nesta versão.
+- Quatorze cenários em tools/check.sh concluíram com código zero. TEST_RUN.txt registra os resultados. Validação gráfica da vila e da janela de configuração em Mesa. O executável Linux exibiu o menu e fechou pela janela. O executável Windows iniciou via Wine sem renderização durante 75 quadros. O serviço Bluetooth do Wine falhou, sem erro do Godot. A sessão Xvfb não suporta alterar V-Sync.
+- O comparativo em PERFORMANCE_05.md mostra uma regressão de tempo de quadro nas duas cargas. Na vila, o pico de RAM passou de 647 a 711 MiB. As metas em hardware físico não estão validadas.
+
+## Correções e pendências
+
+Habilitamos mipmaps nos materiais locais, aumentamos o alcance mínimo dos perfis para a câmera elevada e corrigimos o número fixo da versão no menu. A verificação de oclusão passou a exigir a tintura individual restaurada. Uma saída forçada com --quit-after durante reprodução sonora deixou quatro recursos ativos. O fechamento regular com a janela encerrou sem esse erro. Permanecem testes de encerramento abrupto e de longa duração.
+
+Esta edição não conclui a remodelagem de todo o elenco e fauna, os veículos, todas as animações, streaming integral, revisão de todas as combinações, geração por IA ou validação em Windows nativo. Persistem os limites de campanha da edição anterior. Consulte VISUAL_IDENTITY.md para as ferramentas e licenças.
+
+---
+
 # Kings Medieval 0.4.0 • A cidadela do vale
 
 Edição de desenvolvimento para um jogador, offline, em português brasileiro. Godot 4.7.2 com Compatibility. Verificação em 14 de dezembro de 2026.

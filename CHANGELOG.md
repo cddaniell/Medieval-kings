@@ -1,5 +1,12 @@
 # Histórico
 
+## 0.5.0 • Chuva no vale • 19 de dezembro de 2026
+
+- Relevo, rugosidade e oclusão de materiais de estrada, pasto, madeira, alvenaria e palha. Mipmaps locais corrigidos.
+- Coberturas de entrada e cores por edifício, roupas com tinturas por morador e postura agachada com câmera suavizada.
+- Precipitação, transição de umidade, vento e céu. Cinco perfis e treze controles em Imagem.
+- Inventário, verificação dos downloads, processamento estático em Blender, ensaio comparativo e teste de imagem.
+
 ## 0.4.0 • A cidadela do vale • 14 de dezembro de 2026
 
 - Muralhas pagas por trecho, curvas, encaixe, três alturas, torres, portões com abertura, circulação e remoção confirmada.

@@ -1,7 +1,14 @@
 shader_type spatial;
-render_mode cull_back, specular_disabled;
+render_mode cull_back;
 
 // Painted in metres. The R channel of use_map is foot traffic. G is contact shade.
+#include "res://shaders/materials/relief.gdshaderinc"
+uniform sampler2D layer0Diffuse : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D layer0arm : repeat_enable, filter_linear_mipmap;
+uniform sampler2D layer0nor_gl : repeat_enable, filter_linear_mipmap;
+uniform sampler2D layer1Diffuse : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D layer1arm : repeat_enable, filter_linear_mipmap;
+uniform sampler2D layer1nor_gl : repeat_enable, filter_linear_mipmap;
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dirt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D gravel : source_color, filter_linear_mipmap, repeat_enable;
@@ -83,6 +90,23 @@ void fragment() {
 	soil *= 1.0 - 0.42 * wear.g;
 	float wet = 1.0 - smoothstep(-0.69, -0.27, world.y + brush.r * 0.23);
 	soil = mix(soil, pebbles * vec3(0.64, 0.79, 0.80), wet);
-	ALBEDO = soil;
-	ROUGHNESS = 0.95 - wet * 0.29;
+	float lane = max(road,pressure);
+	float water = damp*smoothstep(-.28,.17,mid_noise+.4*brush.r)*lane;
+	ROUGHNESS = .94-wet*.29;
+	SPECULAR = .21;
+	if(relief && fade>0.){
+		vec2 uv = p*.307+offset*.09;
+		vec3 dirt_color=texture(layer0Diffuse,uv).rgb;
+		vec3 grass_color=texture(layer1Diffuse,uv).rgb;
+		vec3 arm=mix(texture(layer1arm,uv).rgb,texture(layer0arm,uv).rgb,lane);
+		vec3 bump=mix(texture(layer1nor_gl,uv).rgb,texture(layer0nor_gl,uv).rgb,lane);
+		float power=fade*(1.-bank)*(1.-frost_mask);
+		vec3 cover=mix(grass_color*vec3(1.03,1.31,.94),dirt_color*1.85,lane);
+		soil=mix(soil,cover*(1.-.42*wear.g)*(1.-.24*marks),.61*power);
+		NORMAL=relief_normal(NORMAL,VERTEX,uv,bump,.72*power);
+		ROUGHNESS=mix(ROUGHNESS,clamp(arm.g,.6,.96),power);
+		AO=mix(1.,arm.r,power);
+	}
+	ALBEDO = soil*(1.-.34*water);
+	ROUGHNESS = mix(ROUGHNESS,.22,water);
 }

@@ -21,6 +21,7 @@ const TRIMS := [Color("4b6b71"),Color("893d35"),Color("546945"),Color("624034"),
 var g: Geometry
 var kind: String
 var variant: int
+var porch := false
 var rng := RandomNumberGenerator.new()
 var w := 2.27
 var d := 2.1
@@ -62,8 +63,11 @@ func _init(batch: Geometry, project: String, identity: int) -> void:
 			pitch = [2.52,2.81,2.24,2.43,2.61][variant]
 			eaves = [2.72,2.92,2.85,2.79,2.91][variant]
 			door_x = [-0.16,0.29,0.0,0.23,-0.22][variant]
-			roof = [THATCH,THATCH,CLAY,SHINGLE,THATCH][variant]
-			skin = [Color("ead3a4"),Color("e0b683"),Color("e6c5a7"),Color("e8cd99"),Color("d5ccae")][variant]
+			var family := floori(identity/5.0)
+			porch = (variant+family)%3!=0
+			trim = TRIMS[(variant+family)%5]
+			roof = [THATCH,THATCH,CLAY,SHINGLE,THATCH][(variant+floori(family/5.0))%5]
+			skin = [Color("ead3a4"),Color("e0b683"),Color("e6c5a7"),Color("e8cd99"),Color("d5ccae")][variant].darkened(0.035*(family%4))
 		"farm":
 			w = 2.48
 			d = 2.24
@@ -132,7 +136,19 @@ func build(stage: int) -> void:
 	if upper and not boards: side_windows()
 	covering()
 	if hearth()!=Vector3.ZERO: chimney(hearth())
+	if porch: entry_canopy()
 	workyard()
+
+func entry_canopy() -> void:
+	var root := Vector3(door_x,2.55,d+0.08)
+	var slope := Basis(Vector3.RIGHT,0.29)
+	for side in [-1,1]:
+		var point := root+Vector3.RIGHT*float(side)*0.56
+		g.beam(point-Vector3.UP*0.09,point+slope.z*0.77-Vector3.UP*0.09,0.092,OLD)
+		g.beam(point-Vector3.UP*0.51,point+slope.z*0.54-Vector3.UP*0.09,0.071,TIMBER)
+	for i in range(-4,5):
+		g.box(root+Vector3.RIGHT*i*0.18+slope.z*0.4,Vector3(0.178,0.087,0.86),stain(BARK),slope)
+	g.box(root+slope.z*0.82-Vector3.UP*0.052,Vector3(1.69,0.127,0.068),trim,slope)
 
 # A stone projects out of the mortar bed with a sloped, clipped perimeter.
 func stone(p: Vector3, size: Vector2, turn: Basis, col: Color) -> void:

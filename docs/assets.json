@@ -1,0 +1,693 @@
+[
+  {
+    "id": "assets/animals/pastures.glb",
+    "category": "animals",
+    "format": "glb",
+    "size": 1301220,
+    "sha256": "2a9cc9e6a74ae0080b34a548d6079860eba02d5536daaeec7a2d8256d2aa38a6",
+    "meshes": {
+      "CourserFLShin": 160,
+      "CourserFL": 96,
+      "CourserFRShin": 160,
+      "CourserFR": 96,
+      "CourserHLShin": 160,
+      "CourserHL": 140,
+      "CourserHRShin": 160,
+      "CourserHR": 140,
+      "CourserNeck": 2708,
+      "CourserTail": 260,
+      "CourserTrunk": 1976,
+      "EweFLShin": 104,
+      "EweFL": 60,
+      "EweFRShin": 104,
+      "EweFR": 60,
+      "EweHLShin": 104,
+      "EweHL": 60,
+      "EweHRShin": 104,
+      "EweHR": 60,
+      "EweNeck": 1454,
+      "EweTail": 92,
+      "EweTrunk": 5882,
+      "GoatFLShin": 104,
+      "GoatFL": 60,
+      "GoatFRShin": 104,
+      "GoatFR": 60,
+      "GoatHLShin": 104,
+      "GoatHL": 60,
+      "GoatHRShin": 104,
+      "GoatHR": 60,
+      "GoatNeck": 1198,
+      "GoatTail": 92,
+      "GoatTrunk": 646,
+      "BuckFLShin": 104,
+      "BuckFL": 60,
+      "BuckFRShin": 104,
+      "BuckFR": 60,
+      "BuckHLShin": 104,
+      "BuckHL": 60,
+      "BuckHRShin": 104,
+      "BuckHR": 60,
+      "BuckNeck": 1394,
+      "BuckTail": 92,
+      "BuckTrunk": 2516,
+      "SowFLShin": 104,
+      "SowFL": 60,
+      "SowFRShin": 104,
+      "SowFR": 60,
+      "SowHLShin": 104,
+      "SowHL": 60,
+      "SowHRShin": 104,
+      "SowHR": 60,
+      "SowNeck": 1226,
+      "SowTail": 68,
+      "SowTrunk": 646,
+      "CowFLShin": 104,
+      "CowFL": 60,
+      "CowFRShin": 104,
+      "CowFR": 60,
+      "CowHLShin": 104,
+      "CowHL": 60,
+      "CowHRShin": 104,
+      "CowHR": 60,
+      "CowNeck": 1302,
+      "CowTail": 112,
+      "CowTrunk": 3840,
+      "HoundFLShin": 104,
+      "HoundFL": 60,
+      "HoundFRShin": 104,
+      "HoundFR": 60,
+      "HoundHLShin": 104,
+      "HoundHL": 60,
+      "HoundHRShin": 104,
+      "HoundHR": 60,
+      "HoundNeck": 1130,
+      "HoundTail": 76,
+      "HoundTrunk": 2876,
+      "CatFLShin": 104,
+      "CatFL": 60,
+      "CatFRShin": 104,
+      "CatFR": 60,
+      "CatHLShin": 104,
+      "CatHL": 60,
+      "CatHRShin": 104,
+      "CatHR": 60,
+      "CatNeck": 1226,
+      "CatTail": 76,
+      "CatTrunk": 4532,
+      "HareFLShin": 104,
+      "HareFL": 60,
+      "HareFRShin": 104,
+      "HareFR": 60,
+      "HareHLShin": 104,
+      "HareHL": 60,
+      "HareHRShin": 104,
+      "HareHR": 60,
+      "HareNeck": 1226,
+      "HareTail": 92,
+      "HareTrunk": 646,
+      "HenFL": 166,
+      "HenFR": 166,
+      "HenNeck": 2022,
+      "HenTrunk": 1052,
+      "MallardNeck": 916,
+      "MallardTrunk": 976,
+      "GooseNeck": 896,
+      "GooseTrunk": 860,
+      "SwallowFL": 44,
+      "SwallowFR": 44,
+      "SwallowTrunk": 272
+    },
+    "bones": [],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/audio/brisa.ogg",
+    "category": "audio",
+    "format": "ogg",
+    "size": 278142,
+    "sha256": "d5e0b05c54475e3ebd720b9a48232822403081ddecb37723626bf50e9bfb9415",
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/audio/passo.wav",
+    "category": "audio",
+    "format": "wav",
+    "size": 10124,
+    "sha256": "eb8fef061e06782612d0f849731dfd95e3c15a0a881f9c695c3123b5f0ce077b",
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/audio/sino.wav",
+    "category": "audio",
+    "format": "wav",
+    "size": 144044,
+    "sha256": "194e47698fa30d7d07e80ab1adc50be191816f2ff1e8cacb42228049a33c9927",
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/audio/vale.ogg",
+    "category": "audio",
+    "format": "ogg",
+    "size": 114050,
+    "sha256": "7da6ffbc8ef4c5f4b6ef2cd142da4bd3fb2ef80b8cc08973c05dcd5617cfc7ef",
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/beatriz.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 566360,
+    "sha256": "b2da444567884d284d0266904c264bb9e2c157fecc6c76492826b79a96028a5e",
+    "meshes": {
+      "beatrizMesh": 14178
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/founder.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 1416888,
+    "sha256": "02449a86ff59c458880e1bcbbbf19d951744861a3ec2c494bfd19353652248c5",
+    "meshes": {
+      "founderMesh": 33612
+    },
+    "bones": [
+      20
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/gil.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 716464,
+    "sha256": "c8f48dcd9fa483c163bb7012638b295da0463f70470189a004ed17ee42748e88",
+    "meshes": {
+      "gilMesh": 17512
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/guard0.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 680520,
+    "sha256": "baadd07f7e86de9c9937acac2571f65f47a2d318ca0fc6af70dcca78209821e6",
+    "meshes": {
+      "guard0Mesh": 16564
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/guard1.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 630084,
+    "sha256": "95183d4ce73ed5c3d08d398e2fbe0b5ea10d2e48fe05b980456c2b1dad50de86",
+    "meshes": {
+      "guard1Mesh": 15572
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/ines.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 700828,
+    "sha256": "1159a04c583c5e835dba7cfa396aa7f71c57cd3049215ace14c9b84d84f63d7b",
+    "meshes": {
+      "inesMesh": 17348
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/leonor.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 559216,
+    "sha256": "52c70ae6ddd87b711a0fe63a0a65d0459af6c91208e0921e38a0305d3fc61c87",
+    "meshes": {
+      "leonorMesh": 13980
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy0.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 630076,
+    "sha256": "b9dc9da5a9dbeb973fee67939a2bdebe786f7d144ddca776d2df5898ad493e46",
+    "meshes": {
+      "levy0Mesh": 15572
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy1.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 680512,
+    "sha256": "4af397e46256225e78574e9fe5f17e3907a5ed4479b454d30ba4783099681243",
+    "meshes": {
+      "levy1Mesh": 16564
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy2.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 630076,
+    "sha256": "95c9de352154c937d03fe8493d7fd4c84db7cd90976e750b2ba1869c942cd16e",
+    "meshes": {
+      "levy2Mesh": 15572
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy3.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 620732,
+    "sha256": "25c4bed9583809f30157eef775f7011311ca6942d973b9d5a61113b4c82d0852",
+    "meshes": {
+      "levy3Mesh": 15380
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy4.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 630076,
+    "sha256": "6185cdf213bb63d841a3272487817eb22af3e8d7d552b22e393e34d30bc455fa",
+    "meshes": {
+      "levy4Mesh": 15572
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/levy5.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 680512,
+    "sha256": "3cb03d04592a92738a96e5cb8c12cb484e38590d065284a8553d850530217a4f",
+    "meshes": {
+      "levy5Mesh": 16564
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/martim.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 608156,
+    "sha256": "af2a6260535f5a057665b4537932024cdd240fd6628a73146a4f70edc1b28f25",
+    "meshes": {
+      "martimMesh": 14926
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/tome.glb",
+    "category": "characters",
+    "format": "glb",
+    "size": 548640,
+    "sha256": "99a2e8d44355e155be128217e6fe5b1d71f9b20f908d20c81bf6d8d8126632cf",
+    "meshes": {
+      "tomeMesh": 13712
+    },
+    "bones": [
+      17
+    ],
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/characters/weave.png",
+    "category": "characters",
+    "format": "png",
+    "size": 345904,
+    "sha256": "7358ffad07a5c7e040491aaba16d8aae78459e5d9ec86bbad5dce0eca4cceb60",
+    "resolution": [
+      512,
+      512
+    ],
+    "rgba_bytes": 1048576,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/environment/clouds.png",
+    "category": "environment",
+    "format": "png",
+    "size": 294706,
+    "sha256": "d1e7a15b3f6d11e403ca6a52f19de66c485cb1cccb74197b51fba8ab008e22ed",
+    "resolution": [
+      512,
+      512
+    ],
+    "rgba_bytes": 1048576,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/interface/crest.svg",
+    "category": "interface",
+    "format": "svg",
+    "size": 406,
+    "sha256": "b1df4f3fbf98613e6153c4d1488c363167c22a6f86c69d08f97e62fea5b70849",
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/interface/relief.png",
+    "category": "interface",
+    "format": "png",
+    "size": 3403133,
+    "sha256": "f935daea855e6c12b12b1ac9d40426a546f2502f13600f05554e3451f4d435ee",
+    "resolution": [
+      1712,
+      1072
+    ],
+    "rgba_bytes": 7341056,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/interface/title.ttf",
+    "category": "interface",
+    "format": "ttf",
+    "size": 380660,
+    "sha256": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7",
+    "rights": "assets/interface/LICENSE.txt"
+  },
+  {
+    "id": "assets/materials/pigments.png",
+    "category": "materials",
+    "format": "png",
+    "size": 560049,
+    "sha256": "da75b9c3274c2710d471e550bbcb2262fafb804d99005b46c1f052881770ec4a",
+    "resolution": [
+      512,
+      512
+    ],
+    "rgba_bytes": 1048576,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/pbr/grass_ground_Diffuse.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 876584,
+    "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/grass_ground_arm.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 896135,
+    "sha256": "b8c13e5972827dda6465fc98bbb8b3a0e67215bf8e864c729072fc9c1cc502ef",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/grass_ground_nor_gl.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 1310516,
+    "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/medieval_wood_Diffuse.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 747216,
+    "sha256": "66a36635dc3f2db696dbb6939b1d4f86c0b666c898c1b55c6b5d6d9f1896b43e",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/medieval_wood_arm.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 170315,
+    "sha256": "0b1f8d9cef2b2b23d1e2b4d5c2322a1e0cd62ff6193cf5a819301266cc0a5734",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/medieval_wood_nor_gl.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 827061,
+    "sha256": "90b0ce551282d55830497397edad9b0c3ea690728483de45b7df13eb0850df01",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/old_stone_wall_Diffuse.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 880453,
+    "sha256": "76210155ce0a17f006664f602305583e145a8a00be77bea8a0e3341df5148710",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/old_stone_wall_arm.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 563537,
+    "sha256": "2527086a398628049e457219658a2f6f4941f7df0664372d5608ee0e6c1bed00",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/old_stone_wall_nor_gl.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 1186893,
+    "sha256": "f847656c8f8e62dd78189ca6ff3ee2f42f9127cfa7834ebd3d313df1699e9c28",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/stony_dirt_path_Diffuse.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 1234067,
+    "sha256": "a662000ff3f7f64e23c25d2b8cd5947b9c8fd893510c5ed49c0daa2847004758",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/stony_dirt_path_arm.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 848546,
+    "sha256": "e38820894100350df10c2490dbe8a1b4c31dc523266a84c6c7a1a829d2792502",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/stony_dirt_path_nor_gl.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 1416394,
+    "sha256": "2866303f71066f42bd218410bf6d38d9a21cda34c6e3543a8ac92900b7a09c75",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/thatch_roof_angled_Diffuse.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 860319,
+    "sha256": "ad84b9bf0a826c6e573f4bac09a0b96f33aec673a7e31cdd360667dc355f3599",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/thatch_roof_angled_arm.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 848888,
+    "sha256": "c953702de5afbae44cc975bd9867d0e4bbd4a33718b6789d8ecb692734999bc3",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/pbr/thatch_roof_angled_nor_gl.jpg",
+    "category": "pbr",
+    "format": "jpg",
+    "size": 1278796,
+    "sha256": "073e2b374f2477605e23a1054e605de5268a012d2701865040d4551816b70d06",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "docs/polyhaven.json"
+  },
+  {
+    "id": "assets/terrain/cascalho.png",
+    "category": "terrain",
+    "format": "png",
+    "size": 1459423,
+    "sha256": "777e19aee9b119ddfaed012b2b69a5501276156a991ef1f1469c5c9aa1b97e48",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/terrain/fluxo.png",
+    "category": "terrain",
+    "format": "png",
+    "size": 320345,
+    "sha256": "305a01b818ac6f5852263f03c42f852436fc63284daedb1bbfdff4d2908e56a5",
+    "resolution": [
+      512,
+      512
+    ],
+    "rgba_bytes": 1048576,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/terrain/prado.png",
+    "category": "terrain",
+    "format": "png",
+    "size": 1959273,
+    "sha256": "d0e2acff85feb0974971c717ab7321382574ea68c9d153c258f4c97f4049962d",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/terrain/trilha.png",
+    "category": "terrain",
+    "format": "png",
+    "size": 1562170,
+    "sha256": "7a0ed0243fe553f7c856e9888da1522d32a2acfd96af39fcb90bc5778e3cedd8",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "Kings Medieval • original"
+  },
+  {
+    "id": "assets/vegetation/grove.png",
+    "category": "vegetation",
+    "format": "png",
+    "size": 1404817,
+    "sha256": "843840c80d446880187ed5b82452b39b0bfecf9e16c75bb75036237a099e3ae3",
+    "resolution": [
+      1024,
+      1024
+    ],
+    "rgba_bytes": 4194304,
+    "rights": "Kings Medieval • original"
+  }
+]

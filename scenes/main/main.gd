@@ -264,7 +264,7 @@ func act(action: String) -> void:
 		"quit": close_game()
 		"back":
 			if ui.screen=="walls" and (fort.anchor!=Vector2.INF or fort.confirm): fort.cancel()
-			elif ui.screen=="keys": change("settings")
+			elif ui.screen in ["keys","visual"]: change("settings")
 			elif ui.screen in ["council","provinces"] and ui.council.confirm: ui.council.confirm = ""
 			elif ui.screen=="council": change("realm")
 			elif ui.screen=="remove": change("inspect")
@@ -362,7 +362,7 @@ func _input(event: InputEvent) -> void:
 			profile.shown = not profile.shown
 			RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),profile.shown)
 		var keys := {KEY_P:"people",KEY_T:"trade",KEY_I:"stock",KEY_K:"realm",KEY_B:"build",KEY_M:"provinces"}
-		if keys.has(key) and ui.screen not in ["pause","confirm","settings","load","help","keys"]:
+		if keys.has(key) and ui.screen not in ["pause","confirm","settings","load","help","keys","visual"]:
 			change("" if ui.screen==keys[key] else keys[key])
 			return
 		if not ui.screen in ["","inspect","build","walls"]: return
@@ -441,7 +441,7 @@ func villagers(dt: float) -> int:
 		var goal := Land.floor_at(spot,sim.routes.bridges)
 		var dist := camera.position.distance_to(goal)
 		var returning := not model.visible
-		model.visible = dist<300
+		model.visible = dist<profile.values.crowd
 		if not model.visible: continue
 		visible_count += 1
 		if returning or model.position.distance_squared_to(goal)>64:
@@ -484,6 +484,7 @@ func close_game() -> void:
 func _process(delta: float) -> void:
 	var dt := minf(0.1,delta)
 	clock += dt
+	valley.weather.cycle(sim.s,camera,valley,dt)
 	valley.animate(dt)
 	valley.fauna.animate(dt,camera.focus if ui.playing else Vector2.ZERO)
 	if sim.s.season!=valley.season:

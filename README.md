@@ -1,11 +1,15 @@
 # KINGS MEDIEVAL
-### A cidadela do vale · 0.4.0 · protótipo jogável em português brasileiro
+### Chuva no vale · 0.5.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
 ## Jogar
 
-Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86-64 abra `KingsMedieval.x86_64`. Mantenha o arquivo `.pck` de mesmo nome ao lado do executável. A versão de desenvolvimento não possui assinatura digital. O renderizador Compatibility requer driver OpenGL 3.3 ou equivalente. Para reduzir o custo gráfico, abra **Configurações** e clique em **Qualidade gráfica** até chegar a **Econômico**. A tela permanece na resolução selecionada pelo sistema. A resolução interna do mundo varia conforme o perfil. O jogo inicia em Médio na primeira execução.
+Extraia **todo** o ZIP. No Windows x86-64 abra `KingsMedieval.exe`. No Linux x86-64 abra `KingsMedieval.x86_64`. Mantenha o arquivo `.pck` de mesmo nome ao lado do executável. A versão de desenvolvimento não possui assinatura digital. O renderizador Compatibility requer driver OpenGL 3.3 ou equivalente. Para reduzir o custo gráfico, abra **Configurações** e clique em **Qualidade gráfica** até chegar a **Ultra Performance**. A primeira execução usa **Balanced**. Em **Configurações → Imagem**, veja a sugestão para seu adaptador, ajuste a escala 3D ou compare os materiais com PBR desligado. A largura selecionada vale para a janela 16∶9. A opção Atual preserva o tamanho corrente.
+
+Para ver a atualização, escolha **Visitar vila demonstrativa**, siga a estrada até o moinho e segure **Ctrl** para andar agachado. Em **Esc → Configurações → Imagem → Clima**, alterne entre Natural, Limpo, Chuva e Neve. Volte à partida e espere alguns segundos para a luz e o chão reagirem. Partículas ficam perto do solo. O clima visual forçado não altera a estação agrícola.
+
+A versão usa cinco materiais CC0 do Poly Haven. Autores, URLs e hashes acompanham o jogo em `polyhaven.json`. No código-fonte, consulte `docs/VISUAL_IDENTITY.md`, `docs/polyhaven.json` e `docs/PERFORMANCE_05.md`.
 
 ## A cidadela do vale
 

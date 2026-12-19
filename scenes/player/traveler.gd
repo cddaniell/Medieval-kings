@@ -39,6 +39,10 @@ var laden := 0.0
 var body: Node3D
 var founder := false
 static var bundle: ArrayMesh
+var crouching := false
+var duck := 0.0
+var fabric: ShaderMaterial
+static var dyes: Array[ShaderMaterial] = []
 static var cloth: ShaderMaterial
 
 func _init(id := -1) -> void:
@@ -55,9 +59,14 @@ func _init(id := -1) -> void:
 		cloth = ShaderMaterial.new()
 		cloth.shader = preload("res://shaders/materials/cloth.gdshader")
 		cloth.set_shader_parameter("weave",preload("res://assets/characters/weave.png"))
+		for tone in [Vector3.ONE,Vector3(0.77,0.91,1.08),Vector3(1.06,0.76,0.72),Vector3(0.86,1.02,0.73),Vector3(0.75,0.73,0.83)]:
+			var dye := cloth.duplicate() as ShaderMaterial
+			dye.set_shader_parameter("tint",tone)
+			dyes.append(dye)
+	fabric = cloth if founder else dyes[floori(id/float(CAST.size()))%dyes.size()]
 	skin = rig.get_child(0)
 	civilian = skin.mesh
-	skin.material_override = cloth
+	skin.material_override = fabric
 	if not bundle:
 		var g := Geometry.new()
 		g.rock(Vector3.ZERO,Vector3(0.45,0.53,0.34),Color("c39862"))
@@ -167,9 +176,9 @@ func frame_visibility(eye: Vector3, focus: Vector3, follow: bool) -> void:
 	body.visible = opacity>0.015
 	if not body.visible: return
 	if opacity>=0.998:
-		skin.material_override = cloth
+		skin.material_override = fabric
 	else:
-		if not fading: fading = cloth.duplicate() as ShaderMaterial
+		if not fading: fading = fabric.duplicate() as ShaderMaterial
 		fading.set_shader_parameter("coverage",opacity)
 		skin.material_override = fading
 
@@ -208,10 +217,12 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	var knead := effort*float(trade in ["oven","mill"])*sin(gesture)
 	var reach := effort*float(trade in ["farm","wood","saw","quarry"])*sin(gesture)
 	arm_weight = lerpf(arm_weight,exert,1.0-exp(-dt*12.0))
-	var lean := weight*(0.061+0.164*run)+0.145*air+exert*0.31+0.11*laden
+	duck = lerpf(duck,float(crouching),1.0-exp(-dt*9.0))
+	var lean := 0.39*duck+weight*(0.061+0.164*run)+0.145*air+exert*0.31+0.11*laden
 	lean += gait.impact*0.156-0.105*gait.braking+0.022*(gait.coast-weight)
 	for i in 2: gait.foot(i,position,basis,body.scale.x,grounded)
 	var pelvis := gait.pelvis(balance,exert)
+	pelvis.y -= duck*0.245
 	if dt>0:
 		pelvis.y = move_toward(body.position.y,pelvis.y,dt*(1.32 if gait.impact<0.1 else 2.6))
 	body.position = pelvis

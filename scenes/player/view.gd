@@ -32,11 +32,12 @@ func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 		input = Vector2(int(bindings.held(KEY_D))-int(bindings.held(KEY_A)),int(bindings.held(KEY_S))-int(bindings.held(KEY_W))).normalized()
 	var dir := input.rotated(-s.yaw)
 	var previous: Vector2 = s.player
+	hero.crouching = enabled and not overhead and jump==0 and Input.is_key_pressed(KEY_CTRL)
 	if overhead:
 		focus = (focus+dir*altitude*dt*(1.5 if run else 0.62)).clamp(Vector2(-485,-485),Vector2(485,485))
 		velocity = Vector2.ZERO
 	else:
-		var goal := dir*(RUN if run else WALK)
+		var goal := dir*(1.17 if hero.crouching else (RUN if run else WALK))
 		var braking := velocity.dot(goal)<=0.0 or goal.length_squared()<velocity.length_squared()
 		var acceleration := 15.7 if braking else (10.5 if run else 7.4)
 		if jump>0.0: acceleration = 2.8
@@ -62,7 +63,7 @@ func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 
 func follow(sim: Settlement, hero: Traveler, dt: float, instant := false) -> void:
 	var angle := tilt if overhead else pitch
-	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*1.22
+	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*(1.22-hero.duck*0.2)
 	var basis_target := Basis(Vector3.UP,sim.s.yaw)*Basis(Vector3.RIGHT,-angle)
 	var length := altitude if overhead else distance
 	if not overhead:

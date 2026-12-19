@@ -1,5 +1,6 @@
 shader_type sky;
 uniform sampler2D noise_map : repeat_enable, filter_linear_mipmap;
+uniform float overcast = 0.;
 uniform float sunlight = 1.0;
 uniform float dusk = 0.0;
 uniform vec3 sun_dir = vec3(0.3,0.7,-0.6);
@@ -40,5 +41,6 @@ void sky() {
 		blue=mix(vec3(.13,.18,.27)-k*.027,blue,sunlight);
 		col=mix(col,blue+(.033*(ridge-d.y)),1.-smoothstep(ridge-.001,ridge+.001,d.y));
 	}
-	COLOR=col;
+	vec3 raincloud=mix(vec3(.07,.09,.14),vec3(.47,.535,.59),sunlight)*(.74+.35*cloud);
+	COLOR=mix(col,raincloud,overcast*.89);
 }

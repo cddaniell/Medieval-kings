@@ -183,7 +183,7 @@ func catalog() -> void:
 	words(size.x/2-275,size.y-86,"%s   Mover    •    %s   Girar    •    Roda   Zoom    •    %s   Cancelar"%[directions(),bindings.label(KEY_R),bindings.label(KEY_Q)],15,PALE,550,false,true)
 
 func dialog(s: Dictionary) -> void:
-	var titles := {"keys":"Teclas","remove":"Liberar terreno?","bread":"O pão de amanhã","council":"Carta dos Amieiros","difficulty":"Novo reino","pause":"Partida em pausa","people":"Moradores e trabalho","realm":"Governo do vale","trade":"Mercado do vale","stock":"Estoque comunal","load":"Carregar partida","settings":"Configurações","help":"Guia do povoado","credits":"Créditos","confirm":"Encerrar a partida?"}
+	var titles := {"visual":"Imagem e desempenho","keys":"Teclas","remove":"Liberar terreno?","bread":"O pão de amanhã","council":"Carta dos Amieiros","difficulty":"Novo reino","pause":"Partida em pausa","people":"Moradores e trabalho","realm":"Governo do vale","trade":"Mercado do vale","stock":"Estoque comunal","load":"Carregar partida","settings":"Configurações","help":"Guia do povoado","credits":"Créditos","confirm":"Encerrar a partida?"}
 	panel(Rect2(0,0,816,548))
 	draw_texture_rect(CREST,Rect2(30,20,38,44),false)
 	words(86,52,titles.get(screen,""),28,GOLD,-1,true)
@@ -230,7 +230,25 @@ func dialog(s: Dictionary) -> void:
 				words(x,y+20,Bindings.LABELS[i],15)
 				button(x+165,y,192,28,"Pressione uma tecla" if listening==i else bindings.label(Bindings.KEYS[i]),"listen/"+str(i),listening==i,14)
 			button(431,22,226,40,"Restaurar padrões","defaults")
+		"visual":
+			var labels := ["Largura da janela","Escala 3D","Materiais PBR","Detalhe 3D¹","Visão (m)","Moradores (m)","Limite de FPS","Sincronização","Reflexo do céu","Ondas finas","Clima","Partículas de clima","Correção de cor"]
+			var options := ["size","scale","surface","lod","range","crowd","limit","vsync","reflection","ripples","climate","particles","grade"]
+			for i in options.size():
+				var key: String = options[i]
+				var item: Variant = prefs[key]
+				var caption := str(item)
+				if item is bool: caption = "Sim" if item else "Não"
+				if key=="climate": caption = ["Natural","Limpo","Chuva","Neve"][item]
+				if key=="scale": caption = "%d%%"%roundi(item*100)
+				if key=="size" and not item: caption = "Atual"
+				if key=="limit" and not item: caption = "Livre"
+				var x := 31+int(i/7.0)*390
+				var y := 97+i%7*54
+				words(x,y+25,labels[i],15)
+				button(x+188,y,165,39,caption,"set/"+key)
+			words(32,507,"¹ Menor valor preserva mais detalhes. Perfil sugerido pelo adaptador  •  "+Profile.NAMES[Profile.recommended()],15,GOLD)
 		"settings":
+			button(290,22,130,40,"Imagem","visual")
 			button(431,22,226,40,"Alterar teclas","keys")
 			var settings := [["Qualidade gráfica","quality",Profile.NAMES[prefs.quality]],["Distância das sombras","shadow",str(prefs.shadow)+" m"],["Grama","grass","Ligada" if prefs.grass else "Desligada"],["Suavização de bordas","aa","2×" if prefs.aa else "Desligada"],["Tela cheia","fullscreen","Sim" if prefs.fullscreen else "Não"],["Salvar automaticamente","auto",str(prefs.auto)+" min" if prefs.auto else "Não"],["Som e música","audio","Ligados" if prefs.audio else "Desligados"]]
 			for i in settings.size():

@@ -12,6 +12,7 @@ var trunks := {}
 var structures := {}
 var wheels := []
 var lamps: Array[OmniLight3D] = []
+var weather := preload("res://scenes/world/weather.gd").new()
 var light := DirectionalLight3D.new()
 var env := Environment.new()
 var grass := true
@@ -27,6 +28,7 @@ func _ready() -> void:
 	rng.seed = 1367
 	lighting()
 	add_child(ground)
+	add_child(weather)
 	add_child(contacts)
 	add_child(fauna)
 	add_child(embers)
@@ -46,6 +48,10 @@ func lighting() -> void:
 	light.directional_shadow_blend_splits = true
 	light.shadow_normal_bias = 0.82
 	light.shadow_bias = 0.045
+	light.shadow_blur = 1.34
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 0.9
+	env.adjustment_contrast = 1.04
 	var environment := WorldEnvironment.new()
 	environment.environment = env
 	add_child(environment)
@@ -72,11 +78,11 @@ func sun(hour: float) -> void:
 	for lamp in lamps:
 		lamp.visible = intensity<0.84
 		lamp.light_energy = 2.85*(1-intensity)
-	light.light_energy = 0.77*intensity
+	light.light_energy = 0.69*intensity*(1.0-0.69*weather.cover)
 	light.light_color = Color("ff884d").lerp(Color("ffe8bc"),smoothstep(0.03,0.82,height))
 	env.ambient_light_color = Color("9cb1ed").lerp(Color("d5e1fe"),intensity)
-	env.ambient_light_energy = lerpf(0.25,0.43,intensity)
-	env.fog_density = lerpf(0.0033,0.007,twilight)*lerpf(1.0,0.33,smoothstep(15.0,55.0,view_height))
+	env.ambient_light_energy = lerpf(0.24,0.38+0.054*weather.cover,intensity)
+	env.fog_density = (1.+weather.cover*1.6)*lerpf(0.0033,0.007,twilight)*lerpf(1.0,0.33,smoothstep(15.0,55.0,view_height))
 	env.fog_light_color = Color("5069a5").lerp(Color("d6e1e2").lerp(Color("ffbc89"),twilight),intensity)
 	env.fog_light_energy = lerpf(0.35,0.85,intensity)
 	atmosphere.set_shader_parameter("sunlight",intensity)
@@ -154,7 +160,7 @@ func stream(center: Vector2) -> void:
 			node.multimesh = mm
 			if id>=5:
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				node.visibility_range_end = 200.0 if id==6 else 90.0
+				node.visibility_range_end = 200.0 if id==6 else 40.0+tier*13.0
 			batch.add_child(node)
 			if id<5:
 				node.visibility_range_end = 68+tier*16

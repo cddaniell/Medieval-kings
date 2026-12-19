@@ -27,7 +27,7 @@ void vertex() {
 		card_coord = fract(UV*tile);
 	}
 	edge = 0.38;
-	pigment = COLOR.rgb;
+	pigment = COLOR.rgb*mix(vec3(.83,.92,.88),vec3(1.04,.99,.86),.5+.5*sin(dot(MODEL_MATRIX[3].xz,vec2(3.17,7.38))));
 	if (type > 0.5 && type < 1.5) {
 		pigment *= crown_tint;
 		edge += frost * 0.38;

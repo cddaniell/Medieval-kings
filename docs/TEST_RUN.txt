@@ -45,13 +45,13 @@ Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "br
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
-10 moradores / média em 50 ticks (µs): 19.72
-50 moradores / média em 50 ticks (µs): 71.36
-100 moradores / média em 50 ticks (µs): 154.18
-500 moradores / média em 50 ticks (µs): 676.0
-1000 moradores / média em 50 ticks (µs): 1365.6
-5000 moradores / média em 50 ticks (µs): 6945.16
-10000 moradores / média em 50 ticks (µs): 14630.2
+10 moradores / média em 50 ticks (µs): 23.46
+50 moradores / média em 50 ticks (µs): 75.04
+100 moradores / média em 50 ticks (µs): 137.46
+500 moradores / média em 50 ticks (µs): 671.04
+1000 moradores / média em 50 ticks (µs): 1351.82
+5000 moradores / média em 50 ticks (µs): 8156.98
+10000 moradores / média em 50 ticks (µs): 19583.2
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • limites de imigração, projetos e índices inválidos
@@ -107,3 +107,6 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 19 Transporte
 20 Rota
 21 Recuperação
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK • cinco perfis, persistência, câmera ao agachar, chuva, neve e céu aberto

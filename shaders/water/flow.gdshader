@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_back, blend_mix;
 
 uniform sampler2D weather : filter_linear_mipmap, repeat_enable;
+uniform bool reflection = true;
 uniform bool ripples = true;
 uniform float river_x = 38.0;
 varying vec3 world;
@@ -36,7 +37,7 @@ void fragment() {
 	float fresnel = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 3.2);
 	vec3 surface = mix(vec3(0.145, 0.335, 0.35), vec3(0.305, 0.53, 0.455), shallows);
 	surface += 0.05 * wave.r + 0.04 * wave_b.r;
-	surface = mix(surface, vec3(0.65, 0.79, 0.82), fresnel * 0.85 + 0.117);
+	surface = mix(surface, vec3(0.65, 0.79, 0.82), reflection ? fresnel * 0.79 + 0.087 : 0.08);
 	ALBEDO = mix(surface, vec3(0.87, 0.93, 0.86), clamp(0.66 * foam + 0.76 * fleck, 0.0, 1.0));
 	ROUGHNESS = 0.31;
 	SPECULAR = 0.29;

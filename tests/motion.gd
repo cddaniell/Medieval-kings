@@ -71,7 +71,7 @@ func run() -> void:
 	assert(not resident.body.visible)
 	resident.position = camera.position+Vector3.RIGHT*4
 	resident.frame_visibility(camera.position,hero.position,false)
-	assert(resident.body.visible and resident.skin.material_override==Traveler.cloth)
+	assert(resident.body.visible and resident.skin.material_override==resident.fabric and resident.fabric in Traveler.dyes)
 	print("OK • desobstrução de câmera e retorno à visibilidade.")
 	# Turn sharply, then measure when the actor settles again.
 	game.act("new")

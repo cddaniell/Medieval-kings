@@ -1,8 +1,16 @@
 class_name Profile
 extends RefCounted
 const CONFIG := "user://options.cfg"
-const NAMES := ["Econômico","Baixo","Médio","Alto","Ultra"]
-var values := {"quality":2,"grass":true,"shadow":68,"aa":false,"fullscreen":false,"auto":5,"audio":true}
+const NAMES := ["Ultra Performance","Low","Balanced","High","Cinematic Ultra"]
+const Surface := preload("res://scenes/world/surface_library.gd")
+const STEPS := {"scale":[0.65,0.75,0.9,1.,1.15],"climate":[0,1,2,3],"limit":[0,30,60,90,120],"crowd":[40,80,120,200,300],"lod":[0.66,1.0,1.4,2.5,4.0],"range":[280,350,400,480,750],"size":[0,1280,1600,1920,2560]}
+static func recommended() -> int:
+	var adapter := RenderingServer.get_video_adapter_name().to_lower()
+	if "llvmpipe" in adapter or "uhd" in adapter: return 0
+	if "intel" in adapter or "vega" in adapter: return 1
+	if "rtx" in adapter or "rx 6" in adapter: return 3
+	return 2
+var values := {"scale":1.0,"climate":0,"limit":0,"crowd":300,"lod":1.4,"range":480,"size":0,"surface":true,"ripples":true,"reflection":true,"particles":true,"grade":true,"vsync":true,"quality":2,"grass":true,"shadow":68,"aa":false,"fullscreen":false,"auto":5,"audio":true}
 var save_ms := 0
 var load_ms := 0
 var startup_ms := 0
@@ -19,6 +27,19 @@ func change(key: String) -> void:
 		values.shadow = [0,32,68,90,120][values.quality]
 		values.grass = values.quality>0
 		values.aa = values.quality>=3
+		var q: int = values.quality
+		values.scale = [0.75,0.9,1.0,1.0,1.15][q]
+		values.lod = [4.0,2.5,1.4,1.0,0.66][q]
+		values.crowd = [40,80,300,300,300][q]
+		values.range = [280,350,400,480,750][q]
+		values.surface = q>=2
+		values.ripples = q>=2
+		values.reflection = q>=1
+		values.particles = q>=1
+		values.grade = q>=1
+	elif STEPS.has(key):
+		var opts: Array = STEPS[key]
+		values[key] = opts[(opts.find(values[key])+1)%opts.size()]
 	elif key=="auto": values.auto = {0:2,2:5,5:10,10:0}[values.auto]
 	elif key=="shadow": values.shadow = {0:32,32:68,68:120,90:120,120:0}[values.shadow]
 	else: values[key] = not values[key]
@@ -41,11 +62,23 @@ func apply(valley: Valley) -> void:
 	valley.atmosphere.set_shader_parameter("detail",float(values.quality>=2))
 	if Craft.pigments: Craft.pigments.set_shader_parameter("detail",0.74+values.quality*0.13)
 	var view := valley.get_viewport()
-	view.mesh_lod_threshold = [4.0,2.5,1.4,1.0,0.66][values.quality]
-	view.scaling_3d_scale = [0.75,0.9,1.0,1.0,1.0][values.quality]
+	view.mesh_lod_threshold = values.lod
+	Surface.soil(valley.ground._soil,values.surface)
+	if Craft.pigments: Surface.pigment(Craft.pigments,values.surface)
+	valley.weather.mode = values.climate
+	valley.weather.particles = values.particles
+	valley.env.adjustment_enabled = values.grade
+	valley.ground._water.set_shader_parameter("ripples",values.ripples)
+	valley.ground._water.set_shader_parameter("reflection",values.reflection)
+	if view.get_camera_3d(): view.get_camera_3d().far = values.range
+	Engine.max_fps = values.limit
+	view.scaling_3d_scale = values.scale
 	valley.get_viewport().msaa_3d = Viewport.MSAA_2X if values.aa else Viewport.MSAA_DISABLED
 	if DisplayServer.get_name()!="headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if values.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+		if not values.fullscreen and values["size"]>0: DisplayServer.window_set_size(Vector2i(values["size"],values["size"]*9/16))
+		var sync_mode := DisplayServer.VSYNC_ENABLED if values.vsync else DisplayServer.VSYNC_DISABLED
+		if DisplayServer.window_get_vsync_mode()!=sync_mode: DisplayServer.window_set_vsync_mode(sync_mode)
 
 func report(sim: Settlement, visible: int, cells: int, viewport: Viewport) -> String:
 	var gpu := RenderingServer.viewport_get_measured_render_time_gpu(viewport.get_viewport_rid())
