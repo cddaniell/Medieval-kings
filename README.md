@@ -3,6 +3,10 @@
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
+**[Baixar o jogo para Windows ou Linux](https://github.com/cddaniell/Medieval-kings/releases/tag/v0.7.0)** · [Vídeo de movimentos](https://raw.githubusercontent.com/cddaniell/Medieval-kings/ca0e5e028f0771daa628663e1ff3e2183101a358/Ajustes.mp4) · [Créditos e licenças](THIRD_PARTY_ASSETS.md)
+
+![A vila do Vale do Trigo em Kings Medieval](art/references/Vale-do-Trigo.png)
+
 ## O que experimentar nesta versão
 
 Na vila demonstrativa, observe os aventais e as barras ao caminhar e correr. Segure Ctrl para baixar o corpo. Aproxime-se de um morador a pé. Use **F** quando aparecer o nome dele. A resposta considera o trabalho, o carregamento e a disponibilidade atual de materiais. A simulação continua enquanto a mensagem aparece. Para observar os uniformes, vá ao outro lado do rio ou convoque tropas no mapa político. Na visão de perto, observe as expressões, os escudos e as cores de cada grupo.
