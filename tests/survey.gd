@@ -11,6 +11,12 @@ func run():
 	root.add_child(game)
 	game.set_process(false)
 	game.act(args[2])
+	if args.size()>3:
+		var preset := Profile.NAMES.find(args[3])
+		assert(preset>=0)
+		game.profile.values.quality = (preset+Profile.NAMES.size()-1)%Profile.NAMES.size()
+		game.act("set/quality")
+		print("PROFILE ",args[3])
 	game.ui.visible=false
 	game.camera.overhead=false
 	game.camera.focus=game.sim.s.player

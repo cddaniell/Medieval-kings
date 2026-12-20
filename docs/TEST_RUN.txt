@@ -5,7 +5,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Partida 0.1.0 preservada na leitura e regravação. Dia 1 • 10 moradores.
 Vila dia 5 • 6 ofícios ativos • 28 pessoas • 24 construções • 13 espécies.
-OK • esqueletos, cinco perfis, F2, setores, estações, lanternas e restauração da vila.
+OK • esqueletos, seis perfis, F2, setores, estações, lanternas e restauração da vila.
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Movimento a 30 Hz • contatos 11 • deslocamento máximo em apoio estável Z (m/quadro) 0.00000095367432 • variação máxima Y da bacia (m/quadro) 0.0440000006929 • fim (17.0, -0.016422, 3.521218)
@@ -45,13 +45,13 @@ Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "br
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
-10 moradores / média em 50 ticks (µs): 19.72
-50 moradores / média em 50 ticks (µs): 71.32
-100 moradores / média em 50 ticks (µs): 136.14
-500 moradores / média em 50 ticks (µs): 658.04
-1000 moradores / média em 50 ticks (µs): 1322.24
-5000 moradores / média em 50 ticks (µs): 6830.44
-10000 moradores / média em 50 ticks (µs): 14916.06
+10 moradores / média em 50 ticks (µs): 21.18
+50 moradores / média em 50 ticks (µs): 77.26
+100 moradores / média em 50 ticks (µs): 138.16
+500 moradores / média em 50 ticks (µs): 744.1
+1000 moradores / média em 50 ticks (µs): 1466.68
+5000 moradores / média em 50 ticks (µs): 9589.4
+10000 moradores / média em 50 ticks (µs): 17960.42
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • limites de imigração, projetos e índices inválidos
@@ -109,7 +109,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 21 Recuperação
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
-OK • cinco perfis, persistência, câmera ao agachar, chuva, neve e céu aberto
+OK • seis perfis, ombro e FOV, persistência, câmera ao agachar, chuva, neve e céu aberto
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • duas guardas, golpe e retorno à roupa civil
@@ -119,3 +119,8 @@ OK • F, economia preservada, diagnóstico do padeiro, saudação e piscada
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • tecido em 360 poses, trocas de uniforme, colisão com cavalo e câmera diante de tronco
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Centro (1.0, 13.0)
+Guarda 100 86.0
+OK • duelo, lâmina, guarda, desfecho e campanha preservada

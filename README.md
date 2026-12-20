@@ -1,13 +1,21 @@
 # KINGS MEDIEVAL
-### Trajes do vale · 0.7.0 · protótipo jogável em português brasileiro
+### Pátio de treino · 0.8.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
-**[Baixar o jogo para Windows ou Linux](https://github.com/cddaniell/Medieval-kings/releases/tag/v0.7.0)** · [Vídeo de movimentos](https://raw.githubusercontent.com/cddaniell/Medieval-kings/ca0e5e028f0771daa628663e1ff3e2183101a358/Ajustes.mp4) · [Créditos e licenças](THIRD_PARTY_ASSETS.md)
+**[Baixar o jogo para Windows ou Linux](https://github.com/cddaniell/Medieval-kings/releases/tag/v0.8.0)** · [Vídeo de movimentos](https://raw.githubusercontent.com/cddaniell/Medieval-kings/ca0e5e028f0771daa628663e1ff3e2183101a358/Ajustes.mp4) · [Créditos e licenças](THIRD_PARTY_ASSETS.md)
 
 ![A vila do Vale do Trigo em Kings Medieval](art/references/Vale-do-Trigo.png)
 
 ## O que experimentar nesta versão
+
+A pé em terceira pessoa, pressione **G** para treinar com a guarda. Você controla o combatente de vermelho. Use **WASD** para se aproximar ou circular, clique com o **botão esquerdo** para golpear e segure **A** ao clicar para inverter o arco. Segure o **botão direito** para erguer o escudo. Use **Espaço** para esquivar na direção escolhida. Sem direção, você recua. A barra verde mostra o fôlego. Solte a defesa para recuperá-lo.
+
+Quatro toques vencem. **Enter** reinicia após o resultado. **G**, **Q** ou **Esc** voltam à campanha, que fica pausada durante o exercício. No modo Pacífico, a guarda permanece como alvo de treino. Os atalhos podem ser trocados em Configurações.
+
+![Duelo na vila, captura no Godot](art/references/Duelo.jpg)
+
+Em **Configurações → Imagem**, escolha o campo de visão e ative a câmera sobre o ombro para explorar a pé. Para o menor custo, selecione **Potato Mode** em Qualidade gráfica. Ele reduz a escala 3D para 65%, a distância de visão para 200 m e a exibição de moradores para 24 m. A simulação continua para toda a população.
 
 Na vila demonstrativa, observe os aventais e as barras ao caminhar e correr. Segure Ctrl para baixar o corpo. Aproxime-se de um morador a pé. Use **F** quando aparecer o nome dele. A resposta considera o trabalho, o carregamento e a disponibilidade atual de materiais. A simulação continua enquanto a mensagem aparece. Para observar os uniformes, vá ao outro lado do rio ou convoque tropas no mapa político. Na visão de perto, observe as expressões, os escudos e as cores de cada grupo.
 
