@@ -225,8 +225,8 @@ func dialog(s: Dictionary) -> void:
 				i+=1
 		"keys":
 			for i in Bindings.KEYS.size():
-				var x := 29+385*floori(i/13.0)
-				var y := 95+33*(i%13)
+				var x := 29+385*floori(i/14.0)
+				var y := 94+31*(i%14)
 				words(x,y+20,Bindings.LABELS[i],15)
 				button(x+165,y,192,28,"Pressione uma tecla" if listening==i else bindings.label(Bindings.KEYS[i]),"listen/"+str(i),listening==i,14)
 			button(431,22,226,40,"Restaurar padrões","defaults")
@@ -287,7 +287,7 @@ func dialog(s: Dictionary) -> void:
 		"help","credits":
 			var lines := [
 				"%s   Andar ou mover mapa. %s   Correr. %s   Saltar."%[directions(),bindings.label(KEY_SHIFT),bindings.label(KEY_SPACE)],
-				"Mouse   Olhar. Roda   Zoom. %s ou %s   Vista aérea. %s   Mapa político."%[bindings.label(KEY_V),bindings.label(KEY_TAB),bindings.label(KEY_M)],
+				"Mouse   Olhar. %s   Duelo de treino. %s ou %s   Vista aérea. %s   Mapa."%[bindings.label(KEY_G),bindings.label(KEY_V),bindings.label(KEY_TAB),bindings.label(KEY_M)],
 				"%s   Construir. %s   Girar. %s   Voltar. Clique numa obra para cancelá-la."%[bindings.label(KEY_B),bindings.label(KEY_R),bindings.label(KEY_Q)],
 				"%s   Escolha um morador livre e uma vaga. A produção segue para o centro."%bindings.label(KEY_P),
 				"O lenhador e o moinho já estão disponíveis. %s   Estoque e cadeia do pão."%bindings.label(KEY_I),

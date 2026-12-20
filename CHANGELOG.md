@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.8.0 • Pátio de treino
+
+- Duelo opcional em terceira pessoa, dois arcos de ataque, escudo, esquiva, resistência e áudio espacial de contato.
+- Câmera de treino, opção de ombro e campo de visão ajustável na exploração.
+- Sexto perfil de desempenho e verificação de preservação da campanha.
+
 ## 0.7.0 • Trajes do vale
 
 - Remodelagem dos 15 personagens, aventais integrados, ajustes de caimento, botas, capa, bolsa e carga.

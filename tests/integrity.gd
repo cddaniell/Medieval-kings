@@ -84,11 +84,16 @@ func run() -> void:
 	game.change("keys")
 	game.act("listen/13")
 	var e := InputEventKey.new()
-	e.keycode = KEY_G
+	e.keycode = KEY_H
 	e.pressed = true
 	game._input(e)
-	assert(Bindings.new().command(KEY_G)==KEY_K)
-	assert(game.camera.bindings.remap(KEY_P,KEY_G)!="Teclas atualizadas.")
+	assert(Bindings.new().command(KEY_H)==KEY_K)
+	assert(game.camera.bindings.remap(KEY_P,KEY_H)!="Teclas atualizadas.")
+	var legacy := ConfigFile.new()
+	legacy.set_value("teclas","K","G")
+	assert(legacy.save(Bindings.FILE)==OK)
+	var upgraded := Bindings.new()
+	assert(upgraded.command(KEY_G)==KEY_K and upgraded.command(KEY_H)==KEY_G)
 	game.act("defaults")
 	assert(Bindings.new().command(KEY_K)==KEY_K)
 	print("OK • remapeamento, conflito e restauração das teclas")

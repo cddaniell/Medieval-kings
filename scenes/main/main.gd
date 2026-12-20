@@ -1,5 +1,6 @@
 extends Node3D
 const Rider := preload("res://scenes/player/rider.gd")
+var duel := preload("res://scenes/player/duel.gd").new()
 var closing := false
 var started := Time.get_ticks_msec()
 var fort := preload("res://scenes/world/fortifications.gd").new()
@@ -46,6 +47,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(ui)
+	add_child(duel)
 	ui.prefs = profile.values
 	ui.bindings = camera.bindings
 	profile.apply(valley)
@@ -333,6 +335,9 @@ func select_world(p: Vector2) -> void:
 	change("inspect" if found>=0 else "")
 
 func _input(event: InputEvent) -> void:
+	if duel.active:
+		duel.handle(self,event)
+		return
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and Input.mouse_mode==Input.MOUSE_MODE_VISIBLE:
 		var action := ui.clicked(event.position)
 		if action: act(action)
@@ -358,6 +363,9 @@ func _input(event: InputEvent) -> void:
 			elif camera.overhead: act("view")
 			return
 		if not ui.playing: return
+		if key==KEY_G and ui.screen=="" and not camera.overhead and camera.jump==0:
+			duel.begin(self)
+			return
 		if key==KEY_F2 and ui.screen=="": ui.hide_interface = not ui.hide_interface
 		if key==KEY_F5: save("rapido")
 		if key==KEY_F3:
@@ -509,6 +517,9 @@ func close_game() -> void:
 
 func _process(delta: float) -> void:
 	var dt := minf(0.1,delta)
+	if duel.active:
+		duel.advance(self,dt)
+		return
 	clock += dt
 	valley.weather.cycle(sim.s,camera,valley,dt)
 	valley.animate(dt)

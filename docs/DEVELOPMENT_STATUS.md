@@ -1,3 +1,13 @@
+# Kings Medieval 0.8.0 • Pátio de treino
+
+O treino G usa dois personagens equipados da biblioteca local. A câmera acompanha o oponente. O guarda decide quando bloquear, atacar ou se afastar. Em Personalizado, o intervalo de decisão usa o planejamento do conselho. Não há dano ou recompensa na campanha.
+
+A lógica de fases e fôlego está em systems/combat/fencer.gd. As poses em scenes/player/fencing.gd deformam a base e a ponta da lâmina pelo osso HandR. Entre 340 e 550 ms, cada subpasso testa a distância entre a lâmina e a cápsula do alvo. Um toque encerra a janela. A guarda usa orientação e tempo de elevação. O som de cada contato é sintetizado localmente.
+
+Limites atuais incluem a cápsula única, o bloqueio sem colisão da malha do escudo e o uso de um representante equipado no lugar do fundador. O treino pausa a campanha e oculta os moradores temporariamente. Algumas combinações de postura ainda podem atravessar tecidos ou escudos. As poses são procedurais. A consulta ao servidor da CMU expirou e nenhum movimento externo foi incorporado. Faltam captura humana, integração do combate individual às guerras, física de queda e validação em GPUs dedicadas. A meta visual de 200% permanece sem comprovação.
+
+## Histórico de entregas
+
 # Kings Medieval 0.7.0 • Trajes do vale
 
 Protótipo offline em Godot 4.7.2 Compatibility, para PC. Esta versão preserva os arquivos de desenvolvimento e as fontes do Blender.
