@@ -231,8 +231,8 @@ func dialog(s: Dictionary) -> void:
 				button(x+165,y,192,28,"Pressione uma tecla" if listening==i else bindings.label(Bindings.KEYS[i]),"listen/"+str(i),listening==i,14)
 			button(431,22,226,40,"Restaurar padrões","defaults")
 		"visual":
-			var labels := ["Largura da janela","Escala 3D","Materiais PBR","Detalhe 3D¹","Visão (m)","Moradores (m)","Limite de FPS","Sincronização","Reflexo do céu","Ondas finas","Clima","Partículas de clima","Correção de cor"]
-			var options := ["size","scale","surface","lod","range","crowd","limit","vsync","reflection","ripples","climate","particles","grade"]
+			var labels := ["Largura da janela","Escala 3D","Materiais PBR","Detalhe 3D¹","Visão (m)","Moradores (m)","Limite de FPS","Sincronização","Reflexo do céu","Ondas finas","Clima","Partículas de clima","Correção de cor","Campo de visão (°)","Sobre o ombro"]
+			var options := ["size","scale","surface","lod","range","crowd","limit","vsync","reflection","ripples","climate","particles","grade","fov","shoulder"]
 			for i in options.size():
 				var key: String = options[i]
 				var item: Variant = prefs[key]
@@ -242,8 +242,8 @@ func dialog(s: Dictionary) -> void:
 				if key=="scale": caption = "%d%%"%roundi(item*100)
 				if key=="size" and not item: caption = "Atual"
 				if key=="limit" and not item: caption = "Livre"
-				var x := 31+int(i/7.0)*390
-				var y := 97+i%7*54
+				var x := 31+int(i/8.0)*390
+				var y := 97+i%8*48
 				words(x,y+25,labels[i],15)
 				button(x+188,y,165,39,caption,"set/"+key)
 			words(32,507,"¹ Menor valor preserva mais detalhes. Perfil sugerido pelo adaptador  •  "+Profile.NAMES[Profile.recommended()],15,GOLD)

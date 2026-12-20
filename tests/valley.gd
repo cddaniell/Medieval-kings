@@ -39,11 +39,11 @@ func run() -> void:
 	game._input(event)
 	assert(not game.ui.hide_interface)
 	var snapshot := state.duplicate(true)
-	for i in 5:
+	for i in 6:
 		game.act("set/quality")
-		var tier: int = game.profile.values.quality
+		var tier: int = game.profile.tier()
 		assert(game.valley.tier==tier and game.valley.fauna.quality==tier)
-		assert(Profile.new().values.quality==tier)
+		assert(Profile.new().values.quality==game.profile.values.quality)
 		game.valley.stream(Vector2(420,400))
 		game.valley.stream(Vector2.ZERO)
 		assert(not game.valley.active.is_empty())
@@ -63,5 +63,5 @@ func run() -> void:
 	print("Vila dia 5 • ",posts.size()," ofícios ativos • ",state.people.size()," pessoas • ",state.buildings.size()," construções • ",species.size()," espécies.")
 	game.queue_free()
 	await create_timer(0.35).timeout
-	print("OK • esqueletos, cinco perfis, F2, setores, estações, lanternas e restauração da vila.")
+	print("OK • esqueletos, seis perfis, F2, setores, estações, lanternas e restauração da vila.")
 	quit()

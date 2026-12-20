@@ -2,6 +2,7 @@ class_name ViewRig
 extends Camera3D
 var bindings := Bindings.new()
 var landscape: Valley
+var shoulder := false
 var overhead := false
 var focus := Vector2.ZERO
 var distance := 3.88
@@ -69,6 +70,7 @@ func follow(sim: Settlement, hero: Traveler, dt: float, instant := false) -> voi
 	var length := altitude if overhead else distance
 	var t := 1.0 if instant else 1.0-exp(-dt*11)
 	var desired := aim+basis_target.z*length
+	if shoulder and not overhead: desired += basis_target.x*0.53
 	var next := position.lerp(desired,t)
 	if not overhead:
 		# Sweep the actual interpolated arm. A sudden turn must not carry the
