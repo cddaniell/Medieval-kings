@@ -2,3 +2,14 @@
 build/
 export_credentials.cfg
 *.tmp
+
+# Local development
+.env
+.env.*
+*.p12
+*.pfx
+*.key
+*.pem
+*.blend[0-9]*
+__pycache__/
+*.pyc

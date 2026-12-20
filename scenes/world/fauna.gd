@@ -105,7 +105,12 @@ func roam(f: Dictionary, dt: float, t: float) -> void:
 	f.speed = move_toward(f.speed,target,dt*1.06)
 	var moved: float = f.speed*dt
 	var next := pos+Vector2.from_angle(f.angle)*moved
-	if not crowded(next) or crowded(pos):
+	var obstructed := false
+	if founder_xz.is_finite() and next.distance_squared_to(founder_xz)<3.25:
+		var radii: Vector2 = HULLS.get(f.species,Vector2(.47,.37))
+		var delta := ((founder_xz-next).rotated(-f.angle)/radii).length_squared()
+		obstructed = delta<1.0 and delta<((founder_xz-pos).rotated(-f.angle)/radii).length_squared()
+	if not obstructed and (not crowded(next) or crowded(pos)):
 		f.pos = next
 		f.walk -= moved
 		var size := 0.41 if small else (1.8 if f.species in ["Courser","Cow","Buck"] else 1.09)
@@ -140,3 +145,26 @@ func pose_animal(f: Dictionary,model: Node3D,t: float) -> void:
 		var graze := smoothstep(-0.71,0.96,sin(t*peck+sin(t*0.74)))
 		f.head.rotation.y = sin(t*1.31)*0.15+clampf(angle_difference(f.angle,f.direction),-0.4,0.4)*0.46
 		f.head.rotation.z = -0.066+0.047*sin(t*3.4)-(1.0-moving)*(0.069+0.77*graze)+moving*0.044*cos(cycle*2)
+
+# Footprint in the animal's local XZ axes including clearance for the player.
+# Permit steps out of an overlap (e.g. after loading a save in a pasture).
+const HULLS := {
+	"Courser":Vector2(1.61,0.74),"Cow":Vector2(1.55,0.76),"Buck":Vector2(1.36,0.66),
+	"Ewe":Vector2(1.04,0.59),"Goat":Vector2(1.01,0.56),"Sow":Vector2(1.10,0.63),
+	"Hound":Vector2(0.86,0.46)
+}
+var founder_xz := Vector2.INF
+
+func blocks_step(before: Vector2, after: Vector2) -> bool:
+	for creature in flock:
+		if not HULLS.has(creature.species): continue
+		var animal: Node3D = creature.model
+		if not animal.visible: continue
+		var center := Vector2(animal.position.x,animal.position.z)
+		if center.distance_squared_to(after)>3.25: continue
+		if creature.species=="Courser": center += Vector2.from_angle(-animal.rotation.y)*0.17
+		var radii: Vector2 = HULLS[creature.species]
+		var goal := ((after-center).rotated(animal.rotation.y)/radii).length_squared()
+		if goal<1.0 and goal<((before-center).rotated(animal.rotation.y)/radii).length_squared():
+			return true
+	return false

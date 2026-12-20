@@ -1,3 +1,22 @@
+# Kings Medieval 0.7.0 • Trajes do vale
+
+Protótipo offline em Godot 4.7.2 Compatibility, para PC. Esta versão preserva os arquivos de desenvolvimento e as fontes do Blender.
+
+## O que mudou
+
+Os 15 modelos receberam ajustes de proporção. Antes, a blusa podia atravessar o avental e a bota aparecia pela saia durante a corrida. Agora as cores do painel compartilham posições e pesos na mesma superfície. A saia acompanha joelhos e tornozelos. As bolsas e mangas foram redimensionadas. O cavaleiro abre mais as pernas e afasta o escudo do pescoço da montaria. A câmera verifica a trajetória interpolada e o jogador respeita o espaço dos animais maiores. Detalhes em [MOVEMENT.md](MOVEMENT.md).
+
+## Validação
+
+- 17 testes do jogo passaram. Confira [TEST_RUN.txt](TEST_RUN.txt). O teste de vestuário percorreu 360 poses e verificou limites de deslocamento, troca de uniformes, afastamento, cavalo e tronco.
+- A verificação independente em Python encontrou 996 posições de cores distintas com os mesmos pesos de animação. Consulte [seams07.log](audit/seams07.log). Não houve varredura exaustiva de interseções de triângulos.
+- A primeira tentativa de fechar automaticamente a janela Linux atingiu o limite de tempo. Na repetição isolada a janela abriu e encerrou com código zero. O pacote Windows iniciou sem renderização por 75 quadros no Wine com código zero. O Wine registrou avisos de serviço Bluetooth e TLS de thread. Windows nativo segue sem teste.
+- A captura em [solo07.log](audit/solo07.log) mediu 36 quadros da vila com 28 moradores a 960 × 540 em llvmpipe. Média de 294,7 ms por quadro, 3,39 FPS e 543, 440 e 376 chamadas de desenho. A primeira medição em paralelo com o jogo foi descartada da comparação por contenção de CPU. Não há medição de VRAM física.
+
+O estilo permanece semirrealista. Ainda podem ocorrer contatos indevidos em multidões, poses extremas e terreno irregular. O combate continua estratégico. A nova etapa de combate corporal e fotorrealismo permanece em desenvolvimento.
+
+---
+
 # Kings Medieval 0.6.0 • Vozes do vale
 
 19 de dezembro de 2026. Protótipo offline em português brasileiro, Godot 4.7.2 Compatibility.

@@ -37,18 +37,19 @@ static func ride(fauna,slot: int,actor: Traveler,dt: float) -> void:
 	f.tail.rotation.y = 0.22*sin(fauna.elapsed*3.2)
 	# The leg chains meet the saddle and stirrups in the character's local axes.
 	var size := actor.body.scale.x
-	actor.body.position = Vector3(0,1.645-0.892*size+lift+move*0.015*cos(cycle*2),0.141)
+	actor.body.position = Vector3(0,1.624-0.824*size+lift+move*0.015*cos(cycle*2),0.141)
 	actor.pose("Hips",0,0,0.025*sin(cycle)*move)
 	actor.pose("Spine",-0.09+0.043*move*sin(cycle*2),0,-0.028*sin(cycle)*move)
 	for i in 2:
 		var side := 1.0 if i==0 else -1.0
 		var suffix := "L" if i==0 else "R"
-		var upper := Quaternion(Vector3(Gait.THIGH.x*side,Gait.THIGH.y,Gait.THIGH.z).normalized(),Vector3(side*0.296,-0.228,-0.201).normalized())
-		var lower := Quaternion(Gait.SHIN.normalized(),Vector3(0.002*side,-0.353,0.205).normalized())
+		var upper := Quaternion(Vector3(Gait.THIGH.x*side,Gait.THIGH.y,Gait.THIGH.z).normalized(),Vector3(side*0.327,-0.208,-0.175).normalized())
+		var lower := Quaternion(Gait.SHIN.normalized(),Vector3(0.018*side,-0.383,0.131).normalized())
 		var rig := actor.rig
 		rig.set_bone_pose_rotation(actor.joints["Thigh"+suffix],upper)
 		rig.set_bone_pose_rotation(actor.joints["Knee"+suffix],upper.inverse()*lower)
 		rig.set_bone_pose_rotation(actor.joints["Foot"+suffix],lower.inverse()*Quaternion.from_euler(Vector3(0.06,-side*0.16,0)))
-		actor.pose("Arm"+suffix,0.33+0.02*move*sin(cycle*2),0,side*0.05)
-		actor.pose("Elbow"+suffix,1.01,side*0.18,-side*0.55)
+		actor.pose("Arm"+suffix,0.19+0.02*move*sin(cycle*2),0,side*0.31)
+		actor.pose("Elbow"+suffix,0.84,side*0.035,-side*0.06)
+		actor.pose("Hand"+suffix,0.03,0.16 if i==0 else -0.13,-0.33 if i==0 else 0.0)
 		actor.pose("Fingers"+suffix,0,0,-side*1.05)

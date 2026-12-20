@@ -20,7 +20,7 @@ A partir da velocidade máxima em terreno plano e livre, a desaceleração ideal
 
 Cada ciclo alterna apoio, retirada do calcanhar, avanço da perna e novo contato. A função de apoio encurta na corrida. O controlador guarda a posição mundial do tornozelo no início da fase de apoio, solta o vínculo antes da saída e reduz sua influência em curvas ou diferenças bruscas de velocidade. As pernas usam cinemática inversa de dois segmentos. A direção de flexão do joelho vem do eixo frontal do corpo. A altura de cada tornozelo considera Land e o plano do tabuleiro das pontes. Ao soltar a direção, os pés voltam para uma base ligeiramente assimétrica em dois tempos. A bacia redistribui o peso, os ombros relaxam e a bolsa e a capa perdem o balanço gradualmente.
 
-Há 22 ossos no fundador e 19 por modelo de morador. A respiração afeta mãos, peito e braços. A cabeça faz pequenas mudanças de direção no repouso. O ritmo da parte superior do corpo varia com a carga, o trabalho, a velocidade e o salto. O som de contato é emitido pela mudança de fase e pelo pouso. O timbre varia entre trilhas e campo.
+Há 26 ossos no fundador e 23 por modelo de morador. A respiração afeta mãos, peito e braços. A cabeça faz pequenas mudanças de direção no repouso. O ritmo da parte superior do corpo varia com a carga, o trabalho, a velocidade e o salto. O som de contato é emitido pela mudança de fase e pelo pouso. O timbre varia entre trilhas e campo.
 
 A posição dos moradores acompanha o estado lógico com aproximação gradual. Ao passar pelo fundador, um deslocamento visual curto abre espaço perto da câmera. A movimentação dos animais terrestres alterna marcha, curva e descanso. O deslocamento real controla o ciclo das patas. As andorinhas alternam batidas e planeio. As aves aquáticas e os peixes oscilam com ritmos diferentes. As pás do moinho ganham e perdem velocidade por aproximação gradual.
 
@@ -47,3 +47,18 @@ Lids e Brow são filhos da cabeça nos quinze GLBs. A primeira junta comprime ve
 Os equipamentos pertencem à malha do uniforme, com a espada ligada a HandR e o escudo a HandL. Guard e clash são pesos suavizados. A orientação de confronto já definida pelo exército aciona a preparação, o golpe e a recuperação com fases diferentes por ator. O resultado permanece na simulação de campanha. O cavaleiro usa a pose de montaria, que sobrepõe os braços. Não há detecção de impacto da lâmina, transição de saque ou pareamento físico dos adversários.
 
 Para reconstruir os personagens use o comando do cabeçalho de tools/modeling/people.py no Blender 4.3.2. Reimporte no Godot e execute tools/check.sh. Para inspecionar em luz fixa, execute `godot --audio-driver Dummy -s tests/portrait.gd -- /tmp/retrato`. Para os 232 quadros da demonstração use `godot --audio-driver Dummy -s tests/atelier.gd -- /tmp/atelie` e depois `ffmpeg -framerate 24 -i /tmp/atelie/%04d.png -pix_fmt yuv420p -c:v libx264 -crf 17 -movflags +faststart Atelie.mp4`. A cadência do vídeo é definida pela exportação quadro a quadro.
+
+## 0.7 • Modelagem e folgas
+
+Blender usa metros e Z vertical. O gerador modela manga e bota ao redor de cada articulação. A barra, o avental e o filete de cor usam as mesmas posições e pesos. Cada face pertence a um único painel. Duplicação na costura só se aplica à cor. O peitilho dos moradores acompanha a malha da blusa. As partes internas da calça e da camisa sob o traje foram encurtadas. O capote do fundador tem menos balanço e uma única aba. A bolsa fica mais próxima do cinto.
+
+O esqueleto compartilha DrapeFront, DrapeBack, EdgeFront e EdgeBack. A cadeia de apoio calcula joelhos e calcanhares no referencial da bacia. O vestido comprido usa os quatro controles para acomodar o avanço do joelho e a elevação dos pés. Os trajes curtos recebem peso gradual da coxa até a barra. Uniformes usam as mesmas juntas para preservar a troca sem trocar a árvore de ossos. O cavaleiro afasta as mãos e abre as pernas de acordo com a largura da sela.
+
+Em terceira pessoa, a câmera testa o segmento interpolado a cada 14 cm. Para o jogador, sete espécies têm perfis elípticos rotacionados, com saída permitida caso a partida seja restaurada em sobreposição. A separação visual considera até 24 moradores civis em 6 m ao redor do jogador. Os ajustes locais respeitam a simulação, sem mudar rotas, produção ou a titularidade das mercadorias.
+
+### Reprodução
+
+- `godot --audio-driver Dummy -s tests/fit.gd -- /tmp/trajes` gera seis vistas de quatro personagens.
+- `godot --audio-driver Dummy -s tests/saddle.gd -- /tmp/sela` gera quatro ângulos da montaria.
+- `godot --audio-driver Dummy -s tests/dress_reel.gd -- /tmp/movimento` gera 240 quadros. Para codificar use `ffmpeg -framerate 24 -i /tmp/movimento/%04d.png -c:v libx264 -crf 16 -pix_fmt yuv420p filme.mp4`.
+- O teste tailoring verifica os limites das juntas em 360 poses, troca de roupa, distância entre moradores, rotação da área de colisão do cavalo, saída de sobreposição e câmera junto a um tronco. Não compara triângulos de todas as peças.

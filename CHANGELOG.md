@@ -1,5 +1,11 @@
 # Histórico
 
+## 0.7.0 • Trajes do vale
+
+- Remodelagem dos 15 personagens, aventais integrados, ajustes de caimento, botas, capa, bolsa e carga.
+- Encaixe do cavaleiro e escudo. Controle de afastamento de moradores, animais e câmera.
+- Novos testes de pose, imagens comparativas e filme do ateliê.
+
 ## 0.6.0 • Vozes do vale • 19 de dezembro de 2026
 
 - Novo corte e bordado no véu, volumes faciais variados, piscadas e saudação.

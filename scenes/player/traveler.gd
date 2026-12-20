@@ -7,7 +7,7 @@ const CAST := [
 	preload("res://assets/characters/ines.glb"),preload("res://assets/characters/tome.glb"),
 	preload("res://assets/characters/beatriz.glb"),preload("res://assets/characters/gil.glb")
 ]
-# All eight uniforms bind to the same 19 local bones as the civilian.
+# All eight uniforms bind to the same 23 local bones as the civilian.
 static var uniforms := {}
 var face_other := 0
 var identity := -1
@@ -252,15 +252,15 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 	var look := sin(breath*0.91+1.4)*smoothstep(0.15,0.88,sin(breath*0.57))
 	pose("Head",0.12*sin(greeting*TAU)*sin(PI*greeting/1.8)+lean*0.61-0.27*effort+0.018*cos(breath*1.91)+exert*0.18,still*look*0.32+0.093*twist+0.3*gait.turn,-balance*0.037)
 	if founder:
-		cape = lerpf(cape,-0.092-0.15*weight-0.32*run-0.18*air+0.09*gait.braking,1.0-exp(-dt*8.0))
-		hem = lerpf(hem,cape*0.61-0.044-0.15*gait.coast,1.0-exp(-dt*5.0))
-		pose("Satchel",-0.05-0.16*maxf(0.0,-twist)-0.13*run-0.21*air+0.084*gait.braking,0.056*weight*sin(cycle-0.6),-0.053*twist)
-		pose("Mantle",cape+0.049*cos(cycle*2.0)*weight,gait.turn*0.27-twist*0.047,0.023*sin(breath*1.84))
-		pose("Hem",hem+0.047*sin(breath*2.6)+0.082*weight*cos(cycle*2.0-1.3),-twist*0.065,0.06*gait.turn)
+		cape = lerpf(cape,-0.026-0.038*weight-0.062*run-0.065*air+0.09*gait.braking,1.0-exp(-dt*8.0))
+		hem = lerpf(hem,cape*0.33-0.016-0.035*gait.coast,1.0-exp(-dt*5.0))
+		pose("Satchel",-0.015-0.058*maxf(0.0,-twist)-0.06*run-0.1*air+0.084*gait.braking,0.056*weight*sin(cycle-0.6),-0.053*twist)
+		pose("Mantle",cape+0.019*cos(cycle*2.0)*weight,gait.turn*0.27-twist*0.047,0.023*sin(breath*1.84))
+		pose("Hem",hem+0.021*sin(breath*2.6)+0.03*weight*cos(cycle*2.0-1.3),-twist*0.065,0.06*gait.turn)
 	if ensign and ensign.visible:
 		ensign.position = Vector3(-0.102,1.054,0.191+lean*0.17)
 		ensign.rotation = Vector3(0.12+twist*0.027,0.35+0.13*twist,0.022*inhale)
-	pack.position = Vector3(0,1.11+0.014*inhale,-0.376-0.08*lean)
+	pack.position = Vector3(0,1.062+0.014*inhale,-0.437-0.08*lean)
 	for i in 2:
 		gait.solve(rig,joints,hips,body.position,i)
 		var side := "L" if i==0 else "R"
@@ -269,9 +269,9 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 		var free := (0.39+0.38*run)*swing-0.142-0.23*run+0.63*lean
 		free += 0.036*sin(1.9*breath+signum)*still+0.2*gait.braking+air*signum*0.54
 		var spread := 0.026+0.018*inhale+0.102*weight+air*0.51+gait.impact*0.24
-		pose("Arm"+side,lerpf(free,0.44,laden)+arm_weight*(0.51+signum*0.24)+0.25*knead+signum*reach*0.42,-signum*(0.062+0.12*run),signum*spread)
+		pose("Arm"+side,lerpf(free,0.28,laden)+arm_weight*(0.51+signum*0.24)+0.25*knead+signum*reach*0.42,-signum*(0.062+0.12*run),signum*spread)
 		var elbow := 0.23+0.27*weight+1.03*run+0.13*swing+0.38*air+0.49*exert-0.27*knead+0.15*reach
-		pose("Elbow"+side,lerpf(elbow,1.16,laden),-0.13*signum,-signum*(0.28*laden+0.063*weight))
+		pose("Elbow"+side,lerpf(elbow,0.95,laden),-0.13*signum,-signum*(0.12*laden+0.063*weight))
 		pose("Hand"+side,-0.067+0.095*swing+0.045*inhale,signum*0.057,-signum*(0.041+0.092*run))
 		pose("Fingers"+side,0.0,0.0,-signum*(0.34+0.98*run+0.18*laden+0.051*inhale))
 
@@ -283,6 +283,36 @@ func walk(velocity: Vector2, dt: float, grounded := true) -> void:
 			blend_joint("Elbow"+side,Vector3(bend,0,0),guard)
 			blend_joint("Hand"+side,Vector3(-0.63*cut-0.5*guard if not left else -0.1,0.24 if left else 0.0,-1.04 if left else 0.0),guard)
 			blend_joint("Fingers"+side,Vector3(0,0,-signum*1.27),guard)
+
+	if not founder and identity%2==0 and colours==0:
+		fit_dress()
+
+func fit_dress() -> void:
+	# Local to the pelvis. Expand front/back independently with the moving
+	# knee and shin envelope, leaving the sides pinned at the belt.
+	var near_knee := 0.0
+	var far_knee := 0.0
+	var near_boot := 0.0
+	var far_boot := 0.0
+	for i in 2:
+		var knee: Vector3 = gait.knees[i]
+		var ankle: Vector3 = gait.heels[i]
+		var shin := knee.lerp(ankle,0.64)
+		near_knee = minf(near_knee,knee.z+0.128)
+		far_knee = maxf(far_knee,knee.z-0.11)
+		near_boot = minf(near_boot,shin.z+0.065)
+		far_boot = maxf(far_boot,shin.z-0.12)
+		if ankle.y> -0.66:
+			far_knee = maxf(far_knee,ankle.z-0.115)
+			far_boot = maxf(far_boot,ankle.z-0.095)
+	for key in ["DrapeFront","DrapeBack","EdgeFront","EdgeBack"]:
+		var bone: int = joints[key]
+		var base := rig.get_bone_rest(bone).origin
+		var edge: bool = key.begins_with("Edge")
+		var front: bool = key.ends_with("Front")
+		base.z += (near_boot if front else far_boot) if edge else (near_knee if front else far_knee)
+		base.y += (0.13 if edge else 0.058)*duck
+		rig.set_bone_pose_position(bone,base)
 
 func blend_joint(key: String, target: Vector3, amount: float) -> void:
 	var id: int = joints[key]

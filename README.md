@@ -1,11 +1,11 @@
 # KINGS MEDIEVAL
-### Vozes do vale · 0.6.0 · protótipo jogável em português brasileiro
+### Trajes do vale · 0.7.0 · protótipo jogável em português brasileiro
 
 Dez pessoas chegaram ao Vale do Trigo. A primeira colheita depende de você. A partida é local, para um jogador, sem conta ou conexão de rede.
 
 ## O que experimentar nesta versão
 
-Na vila demonstrativa, aproxime-se de um morador a pé. Use **F** quando aparecer o nome dele. A resposta considera o trabalho, o carregamento e a disponibilidade atual de materiais. A simulação continua enquanto a mensagem aparece. Para observar os uniformes, vá ao outro lado do rio ou convoque tropas no mapa político. Na visão de perto, observe as expressões, os escudos e as cores de cada grupo.
+Na vila demonstrativa, observe os aventais e as barras ao caminhar e correr. Segure Ctrl para baixar o corpo. Aproxime-se de um morador a pé. Use **F** quando aparecer o nome dele. A resposta considera o trabalho, o carregamento e a disponibilidade atual de materiais. A simulação continua enquanto a mensagem aparece. Para observar os uniformes, vá ao outro lado do rio ou convoque tropas no mapa político. Na visão de perto, observe as expressões, os escudos e as cores de cada grupo.
 
 ## Jogar
 

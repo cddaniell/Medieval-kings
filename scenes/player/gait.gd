@@ -6,6 +6,8 @@ const SHIN := Vector3(0.0,-0.406,0.013)
 const HIP := Vector3(0,0.928,0)
 const UPPER := 0.42021
 const LOWER := 0.40621
+var knees := [Vector3.ZERO,Vector3.ZERO]
+var heels := [Vector3.ZERO,Vector3.ZERO]
 var phase := 0.27
 var travel := 0.0
 var running := 0.0
@@ -143,6 +145,8 @@ func solve(rig: Skeleton3D, joints: Dictionary, hips: Quaternion, offset: Vector
 	var bend := sqrt(maxf(0.0,UPPER*UPPER-along*along))
 	var thigh := axis*along+pole*bend
 	var shin := axis*dist-thigh
+	knees[i] = hips.inverse()*thigh
+	heels[i] = hips.inverse()*(thigh+shin)
 	var upper := Quaternion(Vector3(THIGH.x*side,THIGH.y,THIGH.z).normalized(),thigh.normalized())
 	var lower := Quaternion(SHIN.normalized(),shin.normalized())
 	var boot := Quaternion.from_euler(Vector3(toes[i],-side*(0.126-0.09*travel),0))

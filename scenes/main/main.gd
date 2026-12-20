@@ -421,7 +421,22 @@ func clearance(c: Dictionary, dt: float, model: Traveler) -> Vector2:
 	model.avoidance = model.avoidance.lerp(desired,1.0-exp(-dt*9.0))
 	return c.pos+model.avoidance
 
+# Only visual neighbours in arm's reach influence this adjustment. Shared
+# workplaces and inventories keep their logical coordinates.
+func separate(p: Vector2, nearby: Array[Vector2], id: int) -> Vector2:
+	for i in nearby.size():
+		var offset := p-nearby[i]
+		var radius := 0.75 if i==0 else 0.58
+		if offset.length_squared()>=radius*radius: continue
+		var dir := offset.normalized() if offset.length_squared()>.0001 else Vector2.from_angle(id*2.4)
+		var candidate := nearby[i]+dir*radius
+		if sim.routes.blocked(candidate) or valley.at_trunk(candidate): continue
+		if valley.fauna.blocks_step(p,candidate): continue
+		p = candidate
+	return p
+
 func villagers(dt: float) -> int:
+	var nearby: Array[Vector2] = [sim.s.player]
 	var visible_count := 0
 	for c in sim.s.people:
 		var model := crowd[c.id]
@@ -458,6 +473,10 @@ func villagers(dt: float) -> int:
 		var limit := clampf(3.0*ui.speed,3.0,14.0)
 		var rate := minf(limit,model.position.distance_to(goal)*5.8)
 		model.position = model.position.move_toward(goal,rate*dt)
+		if not camera.overhead and c.task!="levy" and (spot-sim.s.player).length_squared()<36 and nearby.size()<25:
+			var local := separate(Vector2(model.position.x,model.position.z),nearby,c.id)
+			model.position = Land.floor_at(local,sim.routes.bridges)
+			nearby.append(local)
 		model.frame_visibility(camera.position,hero.position,not camera.overhead and hero.visible)
 		model.express = dist<12.0
 		if dist<120:
@@ -493,6 +512,7 @@ func _process(delta: float) -> void:
 	clock += dt
 	valley.weather.cycle(sim.s,camera,valley,dt)
 	valley.animate(dt)
+	valley.fauna.founder_xz = sim.s.player if ui.playing else Vector2.INF
 	valley.fauna.animate(dt,camera.focus if ui.playing else Vector2.ZERO)
 	if sim.s.season!=valley.season:
 		valley.season = sim.s.season

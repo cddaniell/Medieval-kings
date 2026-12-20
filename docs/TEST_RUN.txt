@@ -45,13 +45,13 @@ Aldeia alcançada. { "camp": 5, "wood": 1, "inn": 1, "market": 1, "mill": 1, "br
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 Casa, reserva, trabalho, entrega e retomada OK { "madeira": 118, "pedra": 36, "tábuas": 28, "trigo": 50, "farinha": 0, "pão": 100, "ferramentas": 20 }
-10 moradores / média em 50 ticks (µs): 19.7
-50 moradores / média em 50 ticks (µs): 83.26
-100 moradores / média em 50 ticks (µs): 131.96
-500 moradores / média em 50 ticks (µs): 683.34
-1000 moradores / média em 50 ticks (µs): 1450.74
-5000 moradores / média em 50 ticks (µs): 7327.58
-10000 moradores / média em 50 ticks (µs): 17989.84
+10 moradores / média em 50 ticks (µs): 19.72
+50 moradores / média em 50 ticks (µs): 71.32
+100 moradores / média em 50 ticks (µs): 136.14
+500 moradores / média em 50 ticks (µs): 658.04
+1000 moradores / média em 50 ticks (µs): 1322.24
+5000 moradores / média em 50 ticks (µs): 6830.44
+10000 moradores / média em 50 ticks (µs): 14916.06
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • limites de imigração, projetos e índices inválidos
@@ -116,3 +116,6 @@ OK • duas guardas, golpe e retorno à roupa civil
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 OK • F, economia preservada, diagnóstico do padeiro, saudação e piscada
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK • tecido em 360 poses, trocas de uniforme, colisão com cavalo e câmera diante de tronco

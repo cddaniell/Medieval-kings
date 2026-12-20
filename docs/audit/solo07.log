@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+INIT ms 1325
+BENCH 0 [287.055,288.001,290.154,285.158,260.053,333.073,315.92,283.196,304.341,292.027,307.899,247.387] draws 543.0 video 109352029.0 RAM 137276100 gpu 297.019989013672 cpu 305.77099609375
+BENCH 1 [296.497,338.582,304.942,305.513,247.757,278.742,281.087,281.86,327.498,376.955,350.871,344.61] draws 440.0 video 109352029.0 RAM 137274820 gpu 268.183990478516 cpu 273.119995117188
+BENCH 2 [279.847,294.726,276.129,256.99,273.622,294.953,276.112,241.583,277.035,280.639,305.405,323.262] draws 376.0 video 109352029.0 RAM 137297484 gpu 277.352996826172 cpu 289.236999511719

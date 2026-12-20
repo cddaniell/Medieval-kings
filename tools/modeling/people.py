@@ -166,6 +166,9 @@ class Atelier:
         self.bone("Hips",(0,0,.928),None)
         self.bone("Spine",(0,0,1.04),"Hips")
         self.bone("Head",(0,.012,1.535),"Spine")
+        for suffix in ["Front","Back"]:
+            self.bone("Drape"+suffix,(0,0,.53),"Hips")
+            self.bone("Edge"+suffix,(0,0,.32),"Hips")
         self.bone("Lids",(0,.098,1.700),"Head")
         self.bone("Brow",(0,.100,1.712),"Head")
         for side,s in [("L",1),("R",-1)]:
@@ -189,7 +192,7 @@ class Atelier:
         side="L" if s>0 else "R"
         x=s*.105
         self.sign=self.stitch("Knee"+side,"Thigh"+side,.46,.55)
-        self.form([(.266,.057,.061),(.36,.064,.071,0,-.01),(.448,.056,.073),(.507,.061,.073,0,.007),(.53,.059,.073,0,.009,.62),(.58,.073,.085),(.74,.092,.111),(.87,.108,.119,0,-.012,.56),(.958,.092,.085)],"473740" if self.hero else "534335",12,(x,0,0))
+        self.form([(.266,.057,.061),(.36,.064,.071,0,-.01),(.448,.056,.073),(.507,.061,.073,0,.007),(.53,.059,.073,0,.009,.62),(.58,.073,.085),(.74,.082,.089),(.781,.071,.07,0,-.008,.56),(.815,.054,.053)],"473740" if self.hero else "534335",12,(x,0,0))
         self.sign=self.stitch("Foot"+side,"Knee"+side,.07,.145)
         def wrinkle(p,c,a,v):
             z=p[2]
@@ -239,50 +242,79 @@ class Atelier:
         self.form([(1.414,.079,.087),(1.508,.07,.081),(1.56,.056,.066),(1.645,.061,.073)],self.skin,12)
         def blouse(p,c,a,v):
             f=sin(a*9-v*1.7)+.3*sin(a*19+v*.7)
-            return (p[0]+.007*cos(a)*f,p[1]+.008*sin(a)*f,p[2]+.009*sin(a*3.0-v*.6)),shade(c,.94+.095*f)
-        self.form([(.955,.188,.143),(1.055,.17,.135,0,0,.6),(1.083,.192,.145,0,0,1.12),(1.109,.174,.134,0,0,.7),(1.149,.177,.13),(1.24,.187,.137),(1.347,.209,.151,0,.008),(1.433,.237,.14,0,0,.96),(1.482,.227,.122,0,0,.73),(1.524,.107,.097)], self.tunic,self.n,sculpt=blouse)
+            if not self.hero and not self.uniform and self.person in [1,4,6]:
+                # Woven yoke follows the blouse exactly, including the shoulder seam.
+                neck=ramp(1.448,1.463,p[2]-.017*sin(a))
+                c=fade(c,"ceba93" if self.female else "725341",neck)
+            # Under the metal gorget the gambeson tapers below its rolled rim.
+            trim=1-.16*ramp(1.385,1.45,p[2]) if self.uniform else 1.
+            return ((p[0]+.007*cos(a)*f)*trim,(p[1]+.008*sin(a)*f)*trim,p[2]+.009*sin(a*3.0-v*.6)),shade(c,.94+.095*f)
+        self.form([(.99,.18,.132),(1.055,.17,.135,0,0,.6),(1.083,.192,.145,0,0,1.12),(1.109,.174,.134,0,0,.7),(1.149,.177,.13),(1.24,.187,.137),(1.347,.209,.151,0,.008),(1.433,.237,.14,0,0,.96),(1.482,.227,.122,0,0,.73),(1.524,.107,.097)], self.tunic,self.n,sculpt=blouse)
         self.band(1.531,0,0,.093,.093,.046,IVORY,16)
         for side in [-1,1]:
             self.cord([(side*.077,.079,1.51),(side*.048,.131,1.456),(side*.013,.161,1.389)],.009,self.trims,5)
         self.sign="Hips"
-        def drape(p,c,a,v):
-            f=sin(a*8-v)+.48*sin(a*14+v*1.8)
-            return (p[0]+.011*cos(a)*f,p[1]+.013*sin(a)*f,p[2]+.009*sin(a*4-v)),shade(c,.91+.22*f)
-        skirt=[(.683,.256,.233,0,0,.55),(.69,.26,.236),(.708,.256,.231),(.86,.234,.191),(.964,.209,.159),(1.05,.166,.132,0,0,.54)]
-        if self.female and not self.uniform:
-            skirt=[(.302,.319,.295,0,0,.49),(.316,.321,.294),(.338,.318,.29),(.56,.284,.26)]+skirt[2:]
-        # Transfer tension across the hem without stitching one half to a
-        # single leg. Both sides taper to the belt where the cloth is pinned.
-        def hem(p):
-            x,y,z=p
-            t=ramp(.962,.727,z)*(.64 if not self.female else .47)
-            left=ramp(-.106,.106,x)
-            return {"Hips":1-t,"ThighL":t*left,"ThighR":t*(1-left)}
-        self.sign=hem
-        self.form(skirt,self.tunic,self.n,sculpt=drape)
-        if self.hero:
-            self.form([(.693,.263,.239),(.702,.263,.239)],self.trims,self.n,sculpt=drape,closed=False)
-        if not self.uniform and (self.female or self.person==4):
-            def apron(u,v):
-                a=(u-.5)*2.18+.06*cos(v*3)
-                z=mix(.53 if self.female else .71,1.061,v)+.016*sin(a*4)
-                r=.174+max(0,1.045-z)*.256
-                scallop=sin(a*12+v)
-                return ((r+.008*scallop)*sin(a),(r-.008+.012*scallop)*cos(a),z),shade(IVORY if self.female else LEATHER, .73+.2*scallop+.07*v),(u,v),None
-            self.surface(15,6,apron,False,True)
+        # The apron and facing are panels in the SAME cloth. Duplicate only the
+        # colour at a seam, never the surface. Shared vertices deform identically.
+        long = self.female and not self.uniform
+        apron = long or (not self.uniform and self.person==4)
+        rows=[(.667,.254,.227),(.678,.253,.227),(.691,.252,.226),
+              (.754,.246,.211),(.831,.236,.195),(.902,.224,.174),
+              (.961,.206,.163),(1.016,.180,.137),(1.044,.175,.134)]
+        if long:
+            rows=[(.319,.312,.294),(.334,.313,.295),(.36,.311,.292),
+                  (.438,.302,.288),(.513,.299,.287),(.531,.297,.284),
+                  (.555,.295,.28),(.62,.287,.27),(.705,.273,.25),
+                  (.775,.256,.229)]+rows[4:]
+        n=48
+        nodes={}
+        def cloth(i,j,region):
+            key=(i%n,j,region)
+            if key in nodes:return nodes[key]
+            a=(i%n)*tau/n
+            z,rx,ry=rows[j]
+            f=sin(10*a-z*3.1)+.32*sin(16*a+z*4)
+            wave=ramp(1.018,.76,z)
+            x=(rx+.008*f*wave)*cos(a)
+            y=(ry+.01*f*wave)*sin(a)
+            pos=(x,y,z+.006*sin(4*a-z)*wave)
+            if long:
+                low=ramp(.60,.37,z)
+                t=ramp(.997,.547,z)
+                front=ramp(-.16,.16,y)
+                weights={"Hips":1-t}
+                for suffix,share in [("Front",front),("Back",1-front)]:
+                    weights["Drape"+suffix]=t*share*(1-low)
+                    weights["Edge"+suffix]=t*share*low
+            else:
+                t=ramp(.971,.759,z)*(.92 if not self.uniform else .81)
+                left=ramp(-.085,.085,x)
+                weights={"Hips":1-t,"ThighL":t*left,"ThighR":t*(1-left)}
+            col=[self.tunic,IVORY if long else LEATHER,self.trims][region]
+            nodes[key]=self.pt(pos,shade(col,(.88+.15*f)*(.8 if j==0 else 1)),(i*2/n,z*2.4),weights)
+            return nodes[key]
+        for j in range(len(rows)-1):
+            for i in range(n):
+                panel=apron and 5<=i<19 and rows[j][0]>=(.513 if long else .691)
+                region=1 if panel else (2 if (self.hero or self.uniform) and j==1 else 0)
+                self.faces.append(tuple(cloth(u,v,region) for u,v in [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]))
         self.sign="Hips"
-        self.band(1.038,0,0,.19,.149,.074,OAK,24)
+        self.band(1.038,0,0,.201,.16,.077,OAK,24)
         if self.hero:
-            for z in [1.009,1.066]:self.band(z,0,0,.193,.15,.005,SEAM,24)
-        self.ring((0,.151,1.039),.043,.036,.006,GOLD if self.hero else BRONZE,12)
-        self.cord([(0,.154,1.04),(.048,.157,1.04)],.004,BRONZE,6)
+            for z in [1.009,1.066]:self.band(z,0,0,.204,.163,.005,SEAM,24)
+        self.ring((0,.165,1.039),.043,.036,.006,GOLD if self.hero else BRONZE,12)
+        self.cord([(0,.167,1.04),(.048,.169,1.04)],.004,BRONZE,6)
         for s in [-1,1]:
-            self.band(1.038,s*.119,.116,.012,.014,.081,LEATHER,6)
+            self.band(1.038,s*.119,.129,.012,.014,.081,LEATHER,6)
         # leather purse on left belt
-        if self.hero:return
+        if self.hero or self.uniform:return
+        purse=len(self.verts)
         self.form([(.856,.025,.024),(.866,.065,.05),(.902,.081,.064),(.98,.068,.06),(1.007,.054,.042)],LEATHER,12,(-.224,.013,0))
         self.form([(.931,.072,.056),(.968,.077,.065),(1.006,.064,.054),(1.025,.042,.031)],SEAM,10,(-.23,.009,0))
         self.gem((-.305,.006,.951),(.006,.011,.011),GOLD)
+        for i in range(purse,len(self.verts)):
+            x,y,z=self.verts[i]
+            self.verts[i]=(-.149+.48*(x+.224)+.52*y,.141-.52*(x+.224)+.48*y,1.03+(z-1.03)*.85)
     def face(self):
         self.sign="Head"
         start=len(self.verts)
@@ -445,14 +477,14 @@ class Atelier:
     def cape_point(u,v,offset=0):
         """A diagonally hanging sheet with the long corner folded back on the left."""
         sx=sin(u*34+v*1.7)+.45*sin(u*49-v*.8)
-        ix=mix(-.495,.094,u)+.014*sx+.09*exp(-((u-.02)/.075)**2)
+        ix=mix(-.343,.127,u)+.014*sx+.09*exp(-((u-.02)/.075)**2)
         x=mix(ix,mix(-.252,.205,u),v)
-        hem=.737+.361*u+.038*sin(6*u)+.018*sin(17*u+.32)
-        y=mix(-.334+.115*u,-.148+.026*(u-.5)**2,v)
+        hem=.842+.256*u+.038*sin(6*u)+.018*sin(17*u+.32)
+        y=mix(-.267+.076*u,-.161+.026*(u-.5)**2,v)
         edge=cos(pi*.5*u)
         ridge=sin(17*u+v*2.5)*.72+sin(35*u+v*1.8)*.48+.16*sin(52*u+.1)
         y+=mix(.032,.013,v)*ridge
-        y+=.051*exp(-((u-.031)/.052)**2)-.013
+        y+=.021*exp(-((u-.031)/.052)**2)-.013
         y+=.033*max(0,-.69+u)*3
         y-=offset
         top=1.478+.018*sin(3*pi*u)
@@ -484,23 +516,6 @@ class Atelier:
                 hemstitch([(u+.042*side,.058),(u+.026*side,.039),(u+.01*side,.065),(u,.079)],GOLD,4,.0021)
                 hemstitch([(u+.029*side,.055),(u+.03*side,.067),(u+.017*side,.061)],GOLD,4,.0019)
             self.gem(self.cape_point(u,.047,.008)[0],(.003,.003,.004),LIGHT,5,3)
-        # Deep pleats under the folded left side of the mantle.
-        def lower(u,v):
-            x=-.408+.202*u+.021*sin(21*u+v)+.035*v
-            y=-.225+.045*sin(14*u-v)+.04*u+.023*cos(35*u-2*v)
-            z=mix(.462+.049*sin(14*u)+.04*u,.94,v)
-            return (x,y,z)
-        def tail(a,b,c,off):
-            def q(u,t):
-                v=mix(a,b,t)
-                x,y,z=lower(u,v)
-                return (x,y-off,z),shade(c,.7-.21*sin(14*u-v)),(u*.42,v*1.1),None
-            self.surface(27,max(1,round(8*(b-a))),q,False)
-        tail(0,1,RED,0)
-        tail(.018,.032,GOLD,.004)
-        for j in range(8):
-            x,y,z=lower((j+.5)/8,.063)
-            self.gem((x,y-.005,z),(.004,.003,.007),GOLD,5,3)
         # Gold wheat brocade, following the ridges of the velvet.
         def point(x,z,offset=.009):
             u=.646+x
@@ -525,9 +540,9 @@ class Atelier:
         self.cord([point(-.028,-.171,.016),point(.024,-.161,.016)],.004,LIGHT,6)
         self.satchel()
     def satchel(self):
-        self.sign=self.stitch("Satchel","Spine",.964,1.385)
+        self.sign=self.stitch("Satchel","Spine",.964,1.32)
         # Outer strap passing over the right shoulder.
-        p=[(-.058,-.329,.921),(-.021,-.285,1.024),(.043,-.246,1.151),
+        p=[(.003,-.318,.936),(-.021,-.285,1.024),(.043,-.246,1.151),
            (.115,-.228,1.316),(.188,-.207,1.43),(.204,-.135,1.499),(.196,-.057,1.525),
            (.197,.052,1.514),(.151,.133,1.392)]
         self.cord(p,.028,OAK,9,.28)
@@ -537,6 +552,7 @@ class Atelier:
         self.cord([(.129,-.24,1.347),(.147,-.229,1.394)],.032,BRONZE,7,.29)
         self.cord([(.131,-.248,1.351),(.146,-.237,1.391)],.023,LEATHER,7,.23)
         self.sign="Satchel"
+        bag=len(self.verts)
         def rectangular(p,c,a,v):
             x,y,z=p
             ca,sa=cos(a),sin(a)
@@ -557,6 +573,9 @@ class Atelier:
         self.gem((-.167,-.422,.857),(.006,.003,.006),GOLD,6,4)
         self.cord([(-.176,-.429,.796),(-.177,-.429,.775)],.0027,LIGHT,5)
         self.ring((-.049,-.323,.944),.031,.023,.0056,BRONZE,10)
+        for i in range(bag,len(self.verts)):
+            x,y,z=self.verts[i]
+            self.verts[i]=(-.08+.80*(x+.16),-.297+.84*(y+.318),.948+.78*(z-.948))
     def collar(self):
         self.sign="Spine"
         if self.hero:
@@ -577,8 +596,6 @@ class Atelier:
             # Sash to the belt and edge stitching.
             self.cord([(-.207,.037,1.026),(-.14,.094,1.136),(-.06,.138,1.217),(.022,.155,1.289),(.141,.142,1.398)],
                       .029,OAK,8,.23)
-        elif self.person in [1,4,6]:
-            self.form([(1.429,.184,.16),(1.445,.196,.159),(1.531,.11,.106),(1.564,.083,.098)],IVORY if self.female else "73503c",18)
     def kit(self):
         # Fittings and blade share the hand weights, including during uniform swaps.
         self.sign="HandR"
@@ -610,7 +627,7 @@ class Atelier:
         self.metal=False
     def livery(self):
         self.sign="Spine"
-        self.form([(1.396,.202,.165,0,0,.54),(1.418,.223,.172),(1.44,.199,.158),(1.5,.14,.134),(1.556,.092,.098)],"464859",26)
+        self.form([(1.396,.232,.179,0,0,.54),(1.418,.245,.183),(1.455,.255,.174),(1.5,.192,.15),(1.556,.108,.113)],"464859",26)
         # Cloth insignia: an ear of grain for the valley, lozenge for the march.
         for s in [-1,1]:
             for z,y in [(1.185,.149),(1.236,.157),(1.287,.164)]:
@@ -634,8 +651,19 @@ class Atelier:
     def build(self):
         self.rig()
         for s in [-1,1]:
+            start=len(self.verts)
             self.legs(s)
+            for i in range(start,len(self.verts)):
+                x,y,z=self.verts[i]
+                scale=1-.105*ramp(.52,.32,z)
+                self.verts[i]=(s*.105+(x-s*.105)*scale,y*scale,z)
+            start=len(self.verts)
             self.arm(s)
+            for i in range(start,len(self.verts)):
+                x,y,z=self.verts[i]
+                center=s*(.296-.076*ramp(1.12,1.445,z))
+                self.verts[i]=(center+(x-center)*.88,y*.91,z)
+        # Narrow soles, calves, hands and sleeves around their articulation axes.
         self.torso()
         self.face()
         if self.uniform:
@@ -645,6 +673,11 @@ class Atelier:
             self.hat()
             if self.hero:self.cape()
             self.collar()
+        # Fit all head-bound pieces together, including eyelids, hair and helmets.
+        for i,w in enumerate(self.weights):
+            if next(iter(w)) in ("Head","Lids","Brow"):
+                x,y,z=self.verts[i]
+                self.verts[i]=(x*.945,y*.955,1.68+(z-1.68)*.955)
         self.write()
     def write(self):
         scene=bpy.context.scene

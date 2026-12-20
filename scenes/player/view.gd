@@ -47,9 +47,10 @@ func move(sim: Settlement, hero: Traveler, dt: float, enabled: bool) -> void:
 		var pieces := maxi(1,ceili(step.length()/0.16))
 		for i in pieces:
 			for axis in 2:
+				if step[axis]==0.0: continue
 				var next: Vector2 = s.player
 				next[axis] += step[axis]/pieces
-				if sim.routes.blocked(next) or landscape.at_trunk(next):
+				if sim.routes.blocked(next) or landscape.at_trunk(next) or landscape.fauna.blocks_step(s.player,next):
 					velocity[axis] = 0
 				else: s.player = next
 		focus = s.player
@@ -66,17 +67,28 @@ func follow(sim: Settlement, hero: Traveler, dt: float, instant := false) -> voi
 	var aim := Land.at(focus) if overhead else hero.position+Vector3.UP*(1.22-hero.duck*0.2)
 	var basis_target := Basis(Vector3.UP,sim.s.yaw)*Basis(Vector3.RIGHT,-angle)
 	var length := altitude if overhead else distance
-	if not overhead:
-		for i in range(1,ceili(length*5)):
-			var sample := aim+basis_target.z*i*0.2
-			var p := Vector2(sample.x,sample.z)
-			if sample.y<Land.height(p)+0.3 or (sim.routes.blocked(p) and not Land.water(p)):
-				length = maxf(0.5,i*0.2-0.27)
-				break
 	var t := 1.0 if instant else 1.0-exp(-dt*11)
-	position = position.lerp(aim+basis_target.z*length,t)
+	var desired := aim+basis_target.z*length
+	var next := position.lerp(desired,t)
+	if not overhead:
+		# Sweep the actual interpolated arm. A sudden turn must not carry the
+		# camera across a corner even when the target position is clear.
+		var segment := next-aim
+		var span := segment.length()
+		if span>length:
+			span = length
+			next = aim+segment.normalized()*length
+		var direction := segment.normalized()
+		var steps := ceili(span/0.14)
+		for i in range(1,steps+1):
+			var sample := aim+direction*minf(i*0.14,span)
+			var p := Vector2(sample.x,sample.z)
+			if sample.y<Land.height(p)+0.3 or (sim.routes.blocked(p) and not Land.water(p)) or landscape.at_trunk(p):
+				next = aim+direction*maxf(0.09,i*0.14-0.27)
+				break
+	position = next
 	basis = basis.slerp(basis_target,t).orthonormalized()
-	hero.visible = overhead or length>1.23
+	hero.visible = overhead or position.distance_to(aim)>1.23
 
 func cursor(point: Vector2) -> Vector2:
 	var origin := project_ray_origin(point)
